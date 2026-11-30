@@ -1,0 +1,51 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build site folder (only public files, never backend/)
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          SENTRY_LOADER_URL: ${{ vars.SENTRY_LOADER_URL }}
+          DEMO_UNLOCK: ${{ vars.DEMO_UNLOCK }}
+        run: |
+          mkdir dist
+          cp index.html sw.js config.js cloud.js auth.js install.js privacy.html terms.html manifest.webmanifest dist/
+          cp -r icons dist/icons
+          sed -i "s#__SITE_URL__#${SITE_URL}#g" dist/index.html dist/config.js
+          sed -i "s#reelwish-dev#reelwish-${GITHUB_SHA::8}#" dist/sw.js
+          [ -n "$SUPABASE_URL" ] && sed -i "s#supabaseUrl: ''#supabaseUrl: '${SUPABASE_URL}'#" dist/config.js || true
+          [ -n "$SUPABASE_ANON_KEY" ] && sed -i "s#supabaseAnonKey: ''#supabaseAnonKey: '${SUPABASE_ANON_KEY}'#" dist/config.js || true
+          [ -n "$POSTHOG_KEY" ] && sed -i "s#posthogKey: ''#posthogKey: '${POSTHOG_KEY}'#" dist/config.js || true
+          [ -n "$SENTRY_LOADER_URL" ] && sed -i "s#sentryLoaderUrl: ''#sentryLoaderUrl: '${SENTRY_LOADER_URL}'#" dist/config.js || true
+          [ "$DEMO_UNLOCK" = "false" ] && sed -i "s#demoUnlock: true#demoUnlock: false#" dist/config.js || true
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
