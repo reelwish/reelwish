@@ -1,4 +1,4 @@
-/* Reelwish sign-in / create-account page. Passwordless: email code, phone code, or Google.
+/* Reelwish sign-in / create-account page. Passwordless: email link, phone code, or Google.
    Needs cloud.js (window.RW). Without cloud config this page is never reachable. */
 (function () {
   'use strict';
@@ -47,8 +47,8 @@
 
   function startCooldown(sec) {
     var b = $('ares'); clearInterval(cdT); b.disabled = true;
-    (function tick() { b.textContent = sec > 0 ? 'Resend in ' + sec + 's' : 'Resend code'; if (sec <= 0) { b.disabled = false; clearInterval(cdT); } sec--; })();
-    cdT = setInterval(function () { var left = parseInt(($('ares').textContent.match(/\d+/) || [0])[0], 10) - 1; if (left <= 0) { b.textContent = 'Resend code'; b.disabled = false; clearInterval(cdT); } else b.textContent = 'Resend in ' + left + 's'; }, 1000);
+    (function tick() { b.textContent = sec > 0 ? 'Resend in ' + sec + 's' : 'Resend link'; if (sec <= 0) { b.disabled = false; clearInterval(cdT); } sec--; })();
+    cdT = setInterval(function () { var left = parseInt(($('ares').textContent.match(/\d+/) || [0])[0], 10) - 1; if (left <= 0) { b.textContent = 'Resend link'; b.disabled = false; clearInterval(cdT); } else b.textContent = 'Resend in ' + left + 's'; }, 1000);
   }
 
   function send(isResend) {
@@ -64,14 +64,19 @@
     var sb = R.sb(); if (!sb) return msg('Still connecting… try again in a moment.', 'err');
     var opts = { shouldCreateUser: mode === 'up', data: { is_minor: !!minor, parent_consent: !!(minor && $('acon').checked) } };
     if (meth === 'email') opts.emailRedirectTo = R.base();
-    var btn = isResend ? $('ares') : $('acont'); setBusy(true, btn, isResend ? 'Sending…' : 'Sending code…'); msg('');
+    var btn = isResend ? $('ares') : $('acont'); setBusy(true, btn, 'Sending…'); msg('');
     (meth === 'email' ? sb.auth.signInWithOtp({ email: id, options: opts }) : sb.auth.signInWithOtp({ phone: id, options: opts })).then(function (r) {
       setBusy(false, btn, mode === 'up' ? 'Create my account' : 'Continue');
       if (r.error) { if (isResend) startCooldown(0); return msg(friendly(r.error), 'err'); }
       pending = { id: id, meth: meth };
       $('astep1').classList.add('hide'); $('astep2').classList.remove('hide');
-      $('asent').textContent = meth === 'email' ? 'We emailed a code to ' + id + '. You can also tap the link in that email.' : 'We texted a code to ' + id + '.';
-      startCooldown(30); msg(isResend ? 'New code sent.' : '', 'ok'); setTimeout(function () { $('acode').focus(); }, 50);
+      var em = meth === 'email';
+      $('asent').innerHTML = em ? '📬 <b>Check your email</b><br>We sent a sign-in link to <b></b>.<br>Tap <b>Confirm</b> in that email and you will be signed in here automatically.' : 'We texted a code to ' + id + '.';
+      if (em) $('asent').querySelectorAll('b')[1].textContent = id;
+      ['acode', 'aver'].forEach(function (k) { $(k).classList.toggle('hide', em); });
+      var cl = document.querySelector('label[for=acode]'); if (cl) cl.classList.toggle('hide', em);
+      startCooldown(30); msg(isResend ? (em ? 'New link sent.' : 'New code sent.') : (em ? 'Also check Spam or Promotions.' : ''), 'ok');
+      if (em) watchLink(); else setTimeout(function () { $('acode').focus(); }, 50);
       window.rwTrack && rwTrack('auth_code_sent', { mode: mode, method: meth });
     }).catch(function (e) { setBusy(false, btn, 'Continue'); msg(friendly(e), 'err'); });
   }
@@ -88,12 +93,22 @@
     }).catch(function (e) { setBusy(false, $('aver'), 'Verify & continue'); msg(friendly(e), 'err'); });
   }
 
+  var linkT;
+  function watchLink() {
+    clearInterval(linkT);
+    linkT = setInterval(function () {
+      if (!pending || pending.meth !== 'email') return clearInterval(linkT);
+      var sb = R.sb(); if (!sb) return;
+      sb.auth.getSession().then(function (r) { if (r.data && r.data.session && pending) { clearInterval(linkT); done(); } });
+    }, 2000);
+  }
+
   function done() {
     msg('You are in ✓ Welcome to Reelwish', 'ok'); R.LS.set('rw_auth_skip', null);
     window.rwTrack && rwTrack('auth_done', { mode: mode, method: pending ? pending.meth : 'oauth' });
     setTimeout(function () { reset(); if (cur === 'auth') back(); }, 700);
   }
-  function reset() { pending = null; clearInterval(cdT); $('astep1').classList.remove('hide'); $('astep2').classList.add('hide'); $('acode').value = ''; $('aid').value = ''; msg(''); setBusy(false); $('acont').disabled = false; $('acont').textContent = mode === 'up' ? 'Create my account' : 'Continue'; }
+  function reset() { pending = null; clearInterval(cdT); clearInterval(linkT); $('astep1').classList.remove('hide'); $('astep2').classList.add('hide'); $('acode').value = ''; $('aid').value = ''; msg(''); setBusy(false); $('acont').disabled = false; $('acont').textContent = mode === 'up' ? 'Create my account' : 'Continue'; }
   function close() { R.LS.set('rw_auth_skip', Date.now()); reset(); back(); }
 
   document.addEventListener('click', function (e) {
