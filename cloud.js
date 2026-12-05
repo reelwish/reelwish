@@ -32,6 +32,13 @@
   window.addEventListener('unhandledrejection', function (e) { if (errCount++ < 5) rwTrack('error', { msg: String(e.reason && e.reason.message || e.reason).slice(0, 200) }); });
   rwTrack('app_open', { standalone: matchMedia('(display-mode: standalone)').matches });
 
+  /* Vercel Speed Insights (static-site snippet; no npm needed). Only loads when the site is hosted on Vercel
+     with Speed Insights enabled, and only when the visitor has not turned off usage stats. Cookieless. */
+  if (AN.on && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    var vs = document.createElement('script'); vs.defer = true; vs.src = '/_vercel/speed-insights/script.js'; vs.onerror = function () {}; document.head.appendChild(vs);
+  }
+
   /* ---------------- age gate (13+; minors need a parent for accounts) ---------------- */
   var AGE = LS.get('rw_age');
   function ageGate() {

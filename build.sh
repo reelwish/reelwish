@@ -1,0 +1,12 @@
+#!/bin/sh
+# Builds the public site into dist/ (used by Vercel; mirrors .github/workflows/pages.yml).
+set -e
+rm -rf dist && mkdir dist
+cp index.html sw.js config.js cloud.js auth.js install.js privacy.html terms.html manifest.webmanifest dist/
+cp -r icons dist/icons
+SITE_URL="${SITE_URL:-}"
+if [ -z "$SITE_URL" ] && [ -n "$VERCEL_PROJECT_PRODUCTION_URL" ] && [ "$VERCEL_ENV" = "production" ]; then SITE_URL="https://$VERCEL_PROJECT_PRODUCTION_URL/"; fi
+if [ -n "$SITE_URL" ]; then sed -i "s#__SITE_URL__#${SITE_URL}#g" dist/index.html dist/config.js; fi
+STAMP=$(printf '%s' "${VERCEL_GIT_COMMIT_SHA:-$(date +%s)}" | cut -c1-8)
+sed -i "s#reelwish-dev#reelwish-${STAMP}#" dist/sw.js
+echo "built dist/ (site url: ${SITE_URL:-unset}, cache: reelwish-${STAMP})"
