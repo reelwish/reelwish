@@ -1,7 +1,7 @@
 # Reelwish backend (Supabase)
 
 ## Status (already done through the connectors)
-- Supabase project **reelwish** (`bwvxzyvpwmkjvbrqihpe`, eu-west-1): schema + RLS applied, security advisor clean except intended public RPCs (`get_feed`, `follow_counts`).
+- Supabase project **reelwish** (`tpaowtdgcefxbnretsle`, eu-west-1): schema + RLS applied, security advisor clean except intended public RPCs (`get_feed`, `follow_counts`).
 - Edge function **delete-account** deployed. Payment functions are NOT deployed yet (they need your Paystack/M-Pesa secrets).
 - PostHog (EU) key and Sentry project `reelwish-web` are already in `config.js`.
 
