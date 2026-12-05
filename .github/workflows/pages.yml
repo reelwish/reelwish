@@ -34,7 +34,7 @@ jobs:
           DEMO_UNLOCK: ${{ vars.DEMO_UNLOCK }}
         run: |
           mkdir dist
-          cp index.html sw.js config.js cloud.js auth.js install.js privacy.html terms.html manifest.webmanifest dist/
+          cp index.html sw.js config.js cloud.js auth.js install.js export.js privacy.html terms.html manifest.webmanifest dist/
           cp -r icons dist/icons
           sed -i "s#__SITE_URL__#${SITE_URL}#g" dist/index.html dist/config.js
           sed -i "s#reelwish-dev#reelwish-${GITHUB_SHA::8}#" dist/sw.js
