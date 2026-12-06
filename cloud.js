@@ -266,14 +266,14 @@
   var feed = [], feedAt = 0, feedSort = 'trending';
   function addCloud(row) {
     var ex = CHS.filter(function (c) { return c.cloudId === row.id; })[0] || CHS.filter(function (c) { return c.mine && c.n === clean(row.title, 40); })[0];
-    if (ex) { ex.cloudId = ex.cloudId || row.id; ex.owner = ex.owner || row.owner; ex.handle = row.handle; return ex; }
+    if (ex) { ex.cloudId = ex.cloudId || row.id; ex.owner = ex.owner || row.owner; ex.handle = row.handle; if (row.cover_url) ex.cover = row.cover_url; return ex; }
     var o = { n: row.title, q: (row.questions || []).map(String), cloudId: row.id, owner: row.owner };
     if (!o.q || o.q.length !== 5) return null;
-    CU.push(o); cu(); var c = addC(o); c.handle = row.handle; return c;
+    CU.push(o); cu(); var c = addC(o); c.handle = row.handle; if (row.cover_url) c.cover = row.cover_url; return c;
   }
   function openCloud(id) {
     if (!sb) return;
-    sb.from('challenges').select('id,title,questions,owner,plays,status').eq('id', id).maybeSingle().then(function (r) {
+    sb.from('challenges').select('id,title,questions,owner,plays,status,cover_url').eq('id', id).maybeSingle().then(function (r) {
       if (!r.data || r.data.status !== 'live') return toast('That challenge is no longer available.');
       var c = addCloud(r.data); if (c) openCh(c);
     });
@@ -291,10 +291,10 @@
   }
   function drawFeed() {
     var box = $('cfeed'); if (!box) return;
-    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button><button class='opt" + (feedSort === 'saved' ? ' sel' : '') + "' data-fs='saved'>🔖 Saved</button><button class='opt" + (feedSort === 'reposts' ? ' sel' : '') + "' data-fs='reposts'>🔁 Reposts</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
+    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button><button class='opt" + (feedSort === 'following' ? ' sel' : '') + "' data-fs='following'>👥 Following</button><button class='opt" + (feedSort === 'saved' ? ' sel' : '') + "' data-fs='saved'>🔖 Saved</button><button class='opt" + (feedSort === 'reposts' ? ' sel' : '') + "' data-fs='reposts'>🔁 Reposts</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
     loadFeed().then(function (rows) {
       var l = $('cfl'); if (!l) return;
-      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th'" + (window.rwArt ? "><img alt='' loading='lazy' src='" + window.rwArt(r.id, 96, 96) + "'>" : " style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦") + "</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · ♥ " + (r.likes || 0) + " · 💬 " + (r.comments || 0) + " · ▷ " + r.plays + "</small></span><span>›</span></button>"; }).join('') : "<p class='mu'>" + (feedSort === 'saved' ? (user ? 'Nothing saved yet. Tap 🏷 Save on a challenge.' : 'Sign in to see what you saved.') : feedSort === 'reposts' ? (user ? 'No reposts yet.' : 'Sign in to see your reposts.') : 'No community challenges yet. Be the first: make your own and publish it!') + "</p>";
+      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th'" + (window.rwArt || r.cover_url ? "><img alt='' loading='lazy' src='" + (r.cover_url ? esc(r.cover_url) : window.rwArt(r.id, 96, 96)) + "'>" : " style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦") + "</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · ♥ " + (r.likes || 0) + " · 💬 " + (r.comments || 0) + " · ▷ " + r.plays + (r.reposted_by ? "<br>🔁 " + esc(r.reposted_by) + " reposted" : '') + "</small></span><span class='fl" + (r.liked ? ' on' : '') + "' role='button' tabindex='0' data-fl='" + i + "' aria-label='Like'>" + (r.liked ? '♥' : '♡') + "</span></button>"; }).join('') : "<p class='mu'>" + (feedSort === 'following' ? (user ? 'Follow creators to fill this feed.' : 'Sign in to follow creators.') : feedSort === 'saved' ? (user ? 'Nothing saved yet. Tap 🏷 Save on a challenge.' : 'Sign in to see what you saved.') : feedSort === 'reposts' ? (user ? 'No reposts yet.' : 'Sign in to see your reposts.') : 'No community challenges yet. Be the first: make your own and publish it!') + "</p>";
     }).catch(function () { var l = $('cfl'); if (l) l.innerHTML = "<p class='mu'>Could not load the community feed. Check your connection.</p>"; });
   }
   var _rChal = window.rChal;
@@ -307,6 +307,7 @@
   document.addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-fs]'))) { feedSort = b.dataset.fs; feedAt = 0; drawFeed(); return; }
+    if ((b = e.target.closest('[data-fl]'))) { e.stopPropagation(); window.rwFeedLike && rwFeedLike(feed[+b.dataset.fl], b); return; }
     if ((b = e.target.closest('[data-cf]'))) { var row = feed[+b.dataset.cf]; if (row) { var c = addCloud(row); if (c) openCh(c); } return; }
   });
 
@@ -333,12 +334,13 @@
     var t = e.target, c = st.ch;
     if (t.closest('#cpub')) {
       if (!user) return needSignIn();
-      sb.from('challenges').insert({ owner: user.id, title: c.n, questions: c.qs.map(function (q) { return q[0]; }) }).select('id').single().then(function (r) {
+      var go = function (coverUrl) { sb.from('challenges').insert({ owner: user.id, title: c.n, questions: c.qs.map(function (q) { return q[0]; }), cover_url: coverUrl || null }).select('id').single().then(function (r) {
         if (r.error) return toast(/row-level|policy/i.test(r.error.message) ? 'A parent or guardian must agree to your account before you can publish.' : /limit/i.test(r.error.message) ? 'Daily publish limit reached.' : 'Could not publish. Try again.');
         c.cloudId = r.data.id; c.owner = user.id;
         var o = CU.filter(function (x) { return clean(x.n, 40) === c.n; })[0]; if (o) { o.cloudId = c.cloudId; o.owner = user.id; cu(); }
-        feedAt = 0; rwTrack('publish'); toast('Published! Share the link to get it trending 🔥'); rDet();
-      });
+        c.cover = coverUrl || undefined; feedAt = 0; rwTrack('publish'); toast('Published! Share the link to get it trending 🔥'); rDet();
+      }); };
+      if (window.rwPickCover) rwPickCover(c, go); else go(null);
     }
     if (t.closest('#cunp')) { if (!confirm('Remove this challenge from the community?')) return; sb.from('challenges').delete().eq('id', c.cloudId).then(function (r) { if (r.error) return toast('Could not remove it.'); delete c.cloudId; delete c.owner; var o = CU.filter(function (x) { return clean(x.n, 40) === c.n; })[0]; if (o) { delete o.cloudId; delete o.owner; cu(); } feedAt = 0; toast('Removed from community'); rDet(); }); }
     if (t.closest('#cfol')) {

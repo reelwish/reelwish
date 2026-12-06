@@ -59,3 +59,5 @@ Videos, photos and songs stay on the device. Challenges, saved items and creatio
 
 ## Social layer
 `social.js` + `backend/supabase/social.sql`: likes, comments, reposts, bookmarks, daily streaks, generated art and shareable PNG cards. Apply `social.sql` after `schema.sql`.
+
+Note: the notifications, cover-photo (storage bucket `covers`) and following-feed migration is applied to the live project (`notifications_covers_following`) but is not yet saved in `social.sql`.

@@ -5,6 +5,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   const user = await userFrom(req);
   if (!user) return json(req, { error: 'Not signed in' }, 401);
-  const { error } = await admin().auth.admin.deleteUser(user.id);
+  const db = admin();
+  // remove uploaded cover photos first (storage rows are not covered by ON DELETE CASCADE)
+  const { data: files } = await db.storage.from('covers').list(user.id, { limit: 1000 });
+  if (files && files.length) await db.storage.from('covers').remove(files.map((f) => `${user.id}/${f.name}`));
+  const { error } = await db.auth.admin.deleteUser(user.id);
   return error ? json(req, { error: error.message }, 500) : json(req, { ok: true });
 });
