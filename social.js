@@ -281,6 +281,18 @@
     ".row2 .th img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.row2 .th{overflow:hidden}.bell{position:relative;width:38px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;margin-left:auto;margin-right:8px;font-size:17px}.bell+.strk{margin-left:0}.bell span{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff2f92;color:#fff;font:700 11px/18px inherit;text-align:center;padding:0 4px}.bell.has{animation:sPulse 2s ease-in-out infinite}.nt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:11px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.nt.un{background:rgba(255,47,146,.1)}.nt small{display:block;color:var(--mut)}.nt i{color:var(--mut)}.ni{flex:none;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:var(--card)}.cvimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:10px 0}.fl{margin-left:auto;font-size:22px;padding:6px 4px;color:var(--mut);cursor:pointer}.fl.on{color:#ff2f92}@media (prefers-reduced-motion:reduce){.bell.has,.strk.on,.sbig,.ab.on i{animation:none}}";
   document.head.appendChild(css);
 
+
+  /* ---------- "new version" banner ---------- */
+  window.rwUpdateBanner = function () {
+    if ($('upb')) return; var b = document.createElement('div'); b.id = 'upb'; b.setAttribute('role', 'status');
+    b.innerHTML = "<span>✨ <b>New version ready</b><small>Reload to get the latest features.</small></span><button id='upgo'>Update</button><button id='upx' aria-label='Dismiss'>✕</button>";
+    document.body.appendChild(b); requestAnimationFrame(function () { b.classList.add('in'); }); T('update_shown');
+    $('upgo').onclick = function () { T('update_tap'); location.reload(); }; $('upx').onclick = function () { b.remove(); };
+  };
+  var ucss = document.createElement('style');
+  ucss.textContent = "#upb{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:416px;margin:0 auto;z-index:950;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#ff2f92,#b94dff);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.45);transform:translateY(-140%);transition:transform .35s ease}#upb.in{transform:none}#upb span{flex:1;font-size:15px}#upb small{display:block;opacity:.9;font-size:12px}#upb button{border:0;border-radius:14px;font:700 14px inherit;cursor:pointer}#upgo{background:#fff;color:#7a1fa8;padding:9px 16px}#upx{background:rgba(255,255,255,.2);color:#fff;width:32px;height:32px}";
+  document.head.appendChild(ucss);
+
   window.rwSocial = { art: window.rwArt, fmt: fmt };
   document.addEventListener('DOMContentLoaded', drawStreak); if (document.readyState !== 'loading') drawStreak();
   setTimeout(function () { drawStreak(); pullStreak(); }, 1500);
