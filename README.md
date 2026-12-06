@@ -56,3 +56,6 @@ See `CONNECTORS.md` for the services to connect and `backend/README.md` for setu
 ## Privacy
 
 Videos, photos and songs stay on the device. Challenges, saved items and creation history are stored in the browser's local storage; if you sign in they also sync to your account. No account is required. See `privacy.html`.
+
+## Social layer
+`social.js` + `backend/supabase/social.sql`: likes, comments, reposts, bookmarks, daily streaks, generated art and shareable PNG cards. Apply `social.sql` after `schema.sql`.

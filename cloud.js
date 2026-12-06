@@ -283,14 +283,18 @@
   function loadFeed(force) {
     if (!sb) return Promise.resolve([]);
     if (!force && Date.now() - feedAt < 60000 && feed._s === feedSort) return Promise.resolve(feed);
+    if (feedSort === 'saved' || feedSort === 'reposts' || feedSort === 'liked') {
+      if (!user) { feed = []; feed._s = feedSort; return Promise.resolve(feed); }
+      return sb.rpc('my_collection', { p_kind: feedSort }).then(function (r) { feed = r.data || []; feed._s = feedSort; feedAt = Date.now(); return feed; });
+    }
     return sb.rpc('get_feed', { p_sort: feedSort, p_limit: 20, p_offset: 0 }).then(function (r) { feed = r.data || []; feed._s = feedSort; feedAt = Date.now(); return feed; });
   }
   function drawFeed() {
     var box = $('cfeed'); if (!box) return;
-    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
+    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button><button class='opt" + (feedSort === 'saved' ? ' sel' : '') + "' data-fs='saved'>🔖 Saved</button><button class='opt" + (feedSort === 'reposts' ? ' sel' : '') + "' data-fs='reposts'>🔁 Reposts</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
     loadFeed().then(function (rows) {
       var l = $('cfl'); if (!l) return;
-      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th' style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · " + r.plays + " plays</small></span><span>›</span></button>"; }).join('') : "<p class='mu'>No community challenges yet. Be the first: make your own and publish it!</p>";
+      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th'" + (window.rwArt ? "><img alt='' loading='lazy' src='" + window.rwArt(r.id, 96, 96) + "'>" : " style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦") + "</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · ♥ " + (r.likes || 0) + " · 💬 " + (r.comments || 0) + " · ▷ " + r.plays + "</small></span><span>›</span></button>"; }).join('') : "<p class='mu'>" + (feedSort === 'saved' ? (user ? 'Nothing saved yet. Tap 🏷 Save on a challenge.' : 'Sign in to see what you saved.') : feedSort === 'reposts' ? (user ? 'No reposts yet.' : 'Sign in to see your reposts.') : 'No community challenges yet. Be the first: make your own and publish it!') + "</p>";
     }).catch(function () { var l = $('cfl'); if (l) l.innerHTML = "<p class='mu'>Could not load the community feed. Check your connection.</p>"; });
   }
   var _rChal = window.rChal;

@@ -1,7 +1,7 @@
 // Reelwish service worker.
 // CACHE is stamped with the git commit by the deploy workflow, so every release invalidates old caches.
 const CACHE = 'reelwish-dev';
-const SHELL = ['./', './index.html', './config.js', './cloud.js', './auth.js', './install.js', './export.js', './privacy.html', './terms.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/cover.jpg'];
+const SHELL = ['./', './index.html', './config.js', './cloud.js', './auth.js', './install.js', './export.js', './social.js', './privacy.html', './terms.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/cover.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
