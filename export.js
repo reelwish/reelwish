@@ -13,9 +13,9 @@
 
   /* ---------- quality ---------- */
   var Q = [
-    { id: 'std', label: 'Standard', sub: '540×960', k: 1, bps: 4e6 },
-    { id: 'hd', label: 'HD', sub: '720×1280', k: 4 / 3, bps: 6e6 },
-    { id: 'fhd', label: 'Full HD 👑', sub: '1080×1920', k: 2, bps: 10e6, plus: true }
+    { id: 'std', label: 'Standard', sub: '540×960', k: 1, bps: 6e6 },
+    { id: 'hd', label: 'HD', sub: '720×1280', k: 4 / 3, bps: 9e6 },
+    { id: 'fhd', label: 'Full HD 👑', sub: '1080×1920', k: 2, bps: 14e6, plus: true }
   ];
   var qi = 0; try { qi = Math.max(0, Math.min(2, parseInt(localStorage.getItem('rw_q'), 10) || 0)); } catch (e) {}
   var qrow = document.createElement('div'); qrow.className = 'qrow'; qrow.id = 'qrow'; qrow.setAttribute('role', 'group'); qrow.setAttribute('aria-label', 'Video quality');
@@ -64,6 +64,20 @@
   }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'video'; }
 
+  /* Smooth export: draw and capture exactly 30 evenly spaced frames per second instead of letting the
+     recorder sample whatever the 60Hz screen loop happened to draw (the cause of judder and "scratchy" motion). */
+  var vtrack = null, lastN = -1, STEP = 1000 / 30, _loop = window.loop;
+  window.loop = function (now) {
+    if (!exporting || !vtrack) return _loop(now);
+    var n = Math.floor((now - t0 + 5) / STEP);
+    if (n <= lastN) { raf = requestAnimationFrame(window.loop); return; }
+    lastN = n; var t = n * STEP / 1000;
+    if (t >= TOT) { finish(); return; }
+    if (st.hasV && (V.currentTime > st.start + TOT || V.ended)) { V.currentTime = st.start; V.play().catch(function () {}); }
+    frame(px, t); try { vtrack.requestFrame(); } catch (e) {}
+    $('bi').style.width = (t / TOT * 100) + '%'; raf = requestAnimationFrame(window.loop);
+  };
+
   function start() {
     if (exporting) return;
     var mt = pickMime();
@@ -73,7 +87,11 @@
     rdy.classList.add('hide'); rdy.innerHTML = ''; cancelled = false; lastCancelMsg = '';
     pc.width = Math.round(W * q.k); pc.height = Math.round(H * q.k); px.setTransform(q.k, 0, 0, q.k, 0, 0);
     var chunks = [], stream;
-    try { stream = pc.captureStream(30); rec = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: q.bps }); }
+    try {
+      stream = pc.captureStream(0); vtrack = stream.getVideoTracks()[0];           // we push each frame ourselves, evenly spaced
+      if (!vtrack || typeof vtrack.requestFrame !== 'function') { vtrack = null; stream = pc.captureStream(30); }
+      lastN = -1; rec = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: q.bps });
+    }
     catch (e) { resetCanvas(); $('enote').textContent = 'Could not start recording on this device. Try Standard quality.'; return; }
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = function () {

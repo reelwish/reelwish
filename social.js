@@ -102,7 +102,10 @@
     s.cur = s.last === yesterdayKey() ? s.cur + 1 : 1; s.best = Math.max(s.best, s.cur); s.total += 1; s.last = today; ls('rw_streak', s);
     drawStreak(); T('streak', { n: s.cur, why: why });
     if (me() && cloudOn()) sb().rpc('touch_streak', { p_day: today }).then(function (r) { var x = r.data && r.data[0]; if (x) { var l = strk(); l.cur = Math.max(l.cur, x.cur); l.best = Math.max(l.best, x.best); l.total = Math.max(l.total, x.total); ls('rw_streak', l); drawStreak(); } });
-    setTimeout(function () { streakSheet(true); }, 900);
+    setTimeout(function () {   // never cover the Save screen: show a tappable toast instead of a sheet
+      toast('🔥 ' + s.cur + '-day streak! Tap to see it.', 6000);
+      var tt = $('toast'); if (tt) { tt.style.pointerEvents = 'auto'; tt.onclick = function () { tt.onclick = null; streakSheet(true); }; }
+    }, 900);
   }
   function streakSheet(celebrate) {
     var s = strk(), n = shownCur();
