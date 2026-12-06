@@ -24,6 +24,18 @@
     qrow.innerHTML = Q.map(function (q, i) { return "<button class='qb" + (i === qi ? ' sel' : '') + "' data-q='" + i + "' aria-pressed='" + (i === qi) + "'>" + q.label + (q.plus && !pm() ? ' 🔒' : '') + '<small>' + q.sub + '</small></button>'; }).join('');
   }
   drawQ();
+  /* content size: the templates were large and covered the video; "Fit" zooms them out so more of your clip shows */
+  var ZS = [{ id: 'fit', label: 'Fit', z: 0.84 }, { id: 'cozy', label: 'Cozy', z: 0.92 }, { id: 'full', label: 'Full', z: 1 }];
+  var zi = 0; try { var zs = localStorage.getItem('rw_z'); zi = Math.max(0, ZS.map(function (x) { return x.id; }).indexOf(zs)); } catch (e) {}
+  window.rwZ = ZS[zi].z;
+  var zrow = document.createElement('div'); zrow.className = 'qrow'; zrow.id = 'zrow'; zrow.setAttribute('role', 'group'); zrow.setAttribute('aria-label', 'Template size');
+  $('exslot').insertBefore(zrow, $('exp'));
+  function drawZ() { zrow.innerHTML = ZS.map(function (x, i) { return "<button class='qb" + (i === zi ? ' sel' : '') + "' data-z='" + i + "' aria-pressed='" + (i === zi) + "'>" + x.label + '<small>' + (i === 0 ? 'more video' : i === 2 ? 'big text' : 'balanced') + '</small></button>'; }).join(''); }
+  drawZ();
+  zrow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-z]'); if (!b || exporting) return;
+    zi = +b.dataset.z; window.rwZ = ZS[zi].z; try { localStorage.setItem('rw_z', ZS[zi].id); } catch (x) {} drawZ(); window.rwTrack && rwTrack('template_size', { size: ZS[zi].id });
+  });
   qrow.addEventListener('click', function (e) {
     var b = e.target.closest('[data-q]'); if (!b || exporting) return;
     var i = +b.dataset.q;
@@ -59,7 +71,7 @@
   function ui(busy) {
     $('exp').disabled = busy; $('exp').textContent = busy ? 'Making your video… 0%' : 'Save video';
     $('bar').classList.toggle('hide', !busy); cancelBtn.classList.toggle('hide', !busy);
-    qrow.style.opacity = busy ? .5 : 1; clearInterval(tick);
+    qrow.style.opacity = busy ? .5 : 1; zrow.style.opacity = busy ? .5 : 1; clearInterval(tick);
     if (busy) tick = setInterval(function () { var w = parseFloat($('bi').style.width) || 0; $('exp').textContent = 'Making your video… ' + Math.round(w) + '%'; }, 250);
   }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'video'; }

@@ -289,6 +289,7 @@ function frame(c,t){
 var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#3a1450');g.addColorStop(1,'#ff4f87');c.fillStyle=g;c.fillRect(0,0,W,H);
 if(st.hasV)cover(c,V,W,H);
 c.fillStyle='rgba(25,8,35,.5)';c.fillRect(0,0,W,H);
+var zz=window.rwZ||1;c.save();c.translate(W/2,H*.46);c.scale(zz,zz);c.translate(-W/2,-H*.46);
 var n=st.ans.length;
 var ha=eo(t/.6);c.save();c.globalAlpha=cl(ha);c.fillStyle='#fff';c.textAlign='center';
 c.font='800 40px Bricolage Grotesque, system-ui, sans-serif';fit(c,st.ch.n,W-80,40,800);c.fillText(st.ch.n,W/2,100-(1-cl(ha))*20);
@@ -298,7 +299,7 @@ var o=t-(TOT-OT);if(false){var a=cl(o/.5);c.fillStyle='rgba(25,8,35,'+((st.tpl>1
 c.font='800 84px Bricolage Grotesque, system-ui, sans-serif';c.fillText('Your turn.',W/2,H/2-40);
 c.font='700 28px Bricolage Grotesque, system-ui, sans-serif';c.fillStyle='#ffd1e0';c.fillText('Make yours on Reelwish',W/2,H/2+20);
 c.fillStyle='#ff4f87';rr(c,W/2-110,H/2+55,220,56,28);c.fill();c.fillStyle='#fff';c.font='800 26px Bricolage Grotesque, system-ui, sans-serif';c.fillText('Code '+code,W/2,H/2+92);c.globalAlpha=1}
-}
+c.restore()}
 var DR=[
 function(c,i,r,n){var p=eo(r/.45),y=185+i*(n>5?120:135),h=112;c.save();c.globalAlpha=cl(p);c.translate(W/2,y+h/2);var s=.85+.15*cl(p);c.scale(s,s);c.translate(-W/2,-y-h/2);
 c.fillStyle='rgba(255,247,242,.95)';rr(c,36,y,W-72,h,24);c.fill();
