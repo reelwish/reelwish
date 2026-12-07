@@ -14,8 +14,8 @@
   var EMO = ['✦', '🎧', '📸', '🎁', '🔥', '💜', '🌙', '🎬', '⭐', '🌈', '🦋', '🍿'];
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { var a = seed || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function paint(g, w, h, seed) {
-    var r = rng(seed), p = PAL[seed % PAL.length];
+  function paint(g, w, h, seed, pal) {
+    var r = rng(seed), p = PAL[(pal == null ? seed : pal) % PAL.length];
     var bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, p[0]); bg.addColorStop(1, p[1]); g.fillStyle = bg; g.fillRect(0, 0, w, h);
     for (var i = 0; i < 6; i++) { var x = r() * w, y = r() * h, rad = (0.15 + r() * 0.4) * Math.max(w, h), rg = g.createRadialGradient(x, y, 0, x, y, rad); rg.addColorStop(0, 'rgba(255,255,255,' + (0.12 + r() * 0.18) + ')'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); }
     g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = Math.max(2, w / 160);
@@ -24,6 +24,7 @@
     for (var k = 0; k < 14; k++) { g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * w / 120, 0, 7); g.fill(); }
     var v = g.createLinearGradient(0, h * 0.45, 0, h); v.addColorStop(0, 'rgba(10,4,24,0)'); v.addColorStop(1, 'rgba(10,4,24,.55)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
   }
+  window.rwPaint = function (key, pal, w, h) { var id = 'p|' + key + '|' + pal + '|' + w + 'x' + h; if (artCache[id]) return artCache[id]; var c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h, hash(key), pal); return (artCache[id] = c.toDataURL('image/jpeg', 0.85)); };
   var artCache = {};
   window.rwArt = function (key, w, h, emoji) {
     var id = key + '|' + w + 'x' + h + '|' + (emoji || ''); if (artCache[id]) return artCache[id];
