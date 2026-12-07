@@ -78,6 +78,8 @@
 
   /* Smooth export: draw and capture exactly 30 evenly spaced frames per second instead of letting the
      recorder sample whatever the 60Hz screen loop happened to draw (the cause of judder and "scratchy" motion). */
+  var poster = '';
+  function grab() { try { var c = document.createElement('canvas'); c.width = 144; c.height = 256; c.getContext('2d').drawImage(pc, 0, 0, 144, 256); return c.toDataURL('image/jpeg', .6); } catch (x) { return ''; } }
   var vtrack = null, lastN = -1, STEP = 1000 / 30, _loop = window.loop;
   window.loop = function (now) {
     if (!exporting || !vtrack) return _loop(now);
@@ -87,6 +89,7 @@
     if (t >= TOT) { finish(); return; }
     if (st.hasV && (V.currentTime > st.start + TOT || V.ended)) { V.currentTime = st.start; V.play().catch(function () {}); }
     frame(px, t); try { vtrack.requestFrame(); } catch (e) {}
+    if (!poster && t >= 8) poster = grab();
     $('bi').style.width = (t / TOT * 100) + '%'; raf = requestAnimationFrame(window.loop);
   };
 
@@ -96,7 +99,7 @@
     if (!mt) { $('enote').textContent = 'This browser can’t save video. Try Chrome on Android or desktop, or Safari on iPhone (iOS 14.3+).'; return; }
     var q = Q[qi]; if (q.plus && !pm()) { qi = 1; q = Q[1]; drawQ(); }
     if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = null; }
-    rdy.classList.add('hide'); rdy.innerHTML = ''; cancelled = false; lastCancelMsg = '';
+    rdy.classList.add('hide'); rdy.innerHTML = ''; cancelled = false; lastCancelMsg = ''; poster = '';
     pc.width = Math.round(W * q.k); pc.height = Math.round(H * q.k); px.setTransform(q.k, 0, 0, q.k, 0, 0);
     var chunks = [], stream;
     try {
@@ -114,7 +117,9 @@
       var type = mt.split(';')[0], ext = type.indexOf('mp4') > -1 ? 'mp4' : 'webm';
       var blob = new Blob(chunks, { type: type }), file = new File([blob], 'reelwish-' + slug(st.ch.n) + '.' + ext, { type: type });
       window.rwTrack && rwTrack('export_done', { template: TM[st.tpl].n, ext: ext, quality: q.id, mb: +(blob.size / 1048576).toFixed(1), plus: !!TM[st.tpl].p });
-      mine.unshift({ t: st.ch.n, tp: TM[st.tpl].n, d: new Date().toLocaleDateString() }); mine = mine.slice(0, 50); sv();
+      var ts = Date.now(); mine.unshift({ id: ts, ts: ts, t: st.ch.n, c: st.ch.cat, tp: TM[st.tpl].n, d: new Date().toLocaleDateString(), q: q.id, sec: 13, img: poster || '' });
+      mine = mine.slice(0, 50); mine.forEach(function (m, i) { if (i >= 30) m.img = ''; }); sv();
+      window.rwBlobs = window.rwBlobs || {}; window.rwBlobs[ts] = { blob: blob, file: file, ext: ext };
       showResult(blob, file, ext, w, h);
     };
     ui(true); exporting = true; lock();

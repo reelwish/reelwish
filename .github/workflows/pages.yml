@@ -34,8 +34,10 @@ jobs:
           DEMO_UNLOCK: ${{ vars.DEMO_UNLOCK }}
         run: |
           mkdir dist
-          cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js privacy.html terms.html manifest.webmanifest dist/
+          cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js creations.js privacy.html terms.html manifest.webmanifest dist/
           cp -r icons dist/icons
+          cp -r img dist/img
+          ls dist/img/covers | grep -Ei '\.(jpe?g|png|webp)$' | awk 'BEGIN{printf "["} {printf "%s\"%s\"", (NR>1?",":""), $0} END{print "]"}' > dist/img/covers/manifest.json
           sed -i "s#__SITE_URL__#${SITE_URL}#g" dist/index.html dist/config.js
           sed -i "s#reelwish-dev#reelwish-${GITHUB_SHA::8}#" dist/sw.js
           [ -n "$SUPABASE_URL" ] && sed -i "s#supabaseUrl: ''#supabaseUrl: '${SUPABASE_URL}'#" dist/config.js || true

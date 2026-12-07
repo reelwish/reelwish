@@ -80,13 +80,19 @@
     obs = obs || new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { paintArt(e.target); obs.unobserve(e.target); } }); }, { rootMargin: '200px' });
     [].forEach.call(root.querySelectorAll('[data-art]'), function (el) { obs.observe(el); });
   }
-  function paintArt(el) { var p = el.dataset.art.split('|'); el.style.backgroundImage = "url('" + window.rwPeopleArt(p[1], p[0], 300, 400) + "')"; el.classList.add('ld'); }
+  function paintArt(el) { var p = el.dataset.art.split('|'), ph = window.rwPhoto({ n: p[1], cat: p[0] }); el.style.backgroundImage = "url('" + (ph || window.rwPeopleArt(p[1], p[0], 300, 400)) + "')"; if (ph) el.classList.add('photo'); el.classList.add('ld'); }
   function tagOf(c) { var h = hash(c.n) % 9; return h < 2 ? 'HOT' : h === 2 ? 'NEW' : ''; }
   function book(c, i) {
     var sv = window.saved && saved.indexOf(c.id) > -1, tg = tagOf(c), tilt = ((hash(c.n) % 5) - 2) * .6;
     return "<button class='bk' data-o='" + c.id + "' style='--i:" + i + ";--tilt:" + tilt + "deg'><span class='bkc' data-art='" + esc(c.cat) + '|' + esc(c.n) + "'></span><span class='bki'>" + ic(c.cat, 16) + '</span>' + (tg ? "<span class='bkt " + tg + "'>" + tg + '</span>' : '') +
       "<span class='bkh" + (sv ? ' on' : '') + "' role='button' tabindex='0' data-hs='" + c.id + "' aria-label='Save'>" + (sv ? '♥' : '♡') + "</span><span class='bkn'>" + esc(c.n) + '<small>5 questions</small></span></button>';
   }
+  window.rwBook = book; window.rwLazy = lazy;
+  /* real photos: drop files into img/covers/ (named after the challenge slug or the category); build.sh lists them in manifest.json */
+  var MAN = null;
+  function slug(s) { return String(s).toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  window.rwPhoto = function (c) { if (!MAN) return ''; return MAN[slug(c.n)] || MAN[c.cat.toLowerCase()] || ''; };
+  try { fetch('./img/covers/manifest.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (a) { if (!a || !a.length) return; MAN = {}; a.forEach(function (f) { MAN[f.replace(/\.[a-z]+$/, '')] = './img/covers/' + f; }); if (window.cur === 'chal') rChal(); if (window.cur === 'home' && window.rHome) rHome(); }).catch(function () {}); } catch (e) {}
   var _prev = window.rChal;
   window.rChal = function () {
     _prev(); var l = $('clist'), feed = $('cfeed'); if (feed) feed.remove();

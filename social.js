@@ -298,6 +298,7 @@
   ucss.textContent = "#upb{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:416px;margin:0 auto;z-index:950;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#ff2f92,#b94dff);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.45);transform:translateY(-140%);transition:transform .35s ease}#upb.in{transform:none}#upb span{flex:1;font-size:15px}#upb small{display:block;opacity:.9;font-size:12px}#upb button{border:0;border-radius:14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}#upgo{background:#fff;color:#7a1fa8;padding:9px 16px}#upx{background:rgba(255,255,255,.2);color:#fff;width:32px;height:32px}";
   document.head.appendChild(ucss);
 
+  window.rwSheet = sheet; window.rwStreakNow = shownCur;
   window.rwSocial = { art: window.rwArt, fmt: fmt };
   document.addEventListener('DOMContentLoaded', drawStreak); if (document.readyState !== 'loading') drawStreak();
   setTimeout(function () { drawStreak(); pullStreak(); }, 1500);
