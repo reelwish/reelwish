@@ -91,11 +91,13 @@
   function yesterdayKey() { var d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
   function strk() { return ls('rw_streak') || { cur: 0, best: 0, total: 0, last: '' }; }
   function shownCur() { var s = strk(); return (s.last === dayKey() || s.last === yesterdayKey()) ? s.cur : 0; }
+  var BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>';
+  var FLAME = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fgr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2f6d"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path class="fl" d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-4-2-7-4-9 0 4-4 6-4 12 0 4 3 8 7 8z" fill="currentColor"/></svg>';
   function drawStreak() {
     var hd = document.querySelector('#home .hd'); if (!hd) return;
-    var b = $('strk'); if (!b) { b = document.createElement('button'); b.id = 'strk'; b.className = 'strk'; hd.insertBefore(b, $('hav')); }
+    var b = $('strk'); if (!b) { b = document.createElement('button'); b.id = 'strk'; b.className = 'strk'; hd.appendChild(b); }
     var n = shownCur(), done = strk().last === dayKey();
-    b.className = 'strk' + (n ? ' on' : '') + (done ? ' done' : ''); b.innerHTML = '<i>🔥</i>' + n; b.setAttribute('aria-label', n ? n + ' day streak' : 'Start a streak');
+    b.className = 'strk' + (n ? ' on' : '') + (done ? ' done' : ''); b.innerHTML = FLAME + '<span>' + n + '</span>'; b.setAttribute('aria-label', n ? n + ' day streak' : 'Start a streak');
   }
   function milestone(n) { return { 1: 'Streak started!', 3: '3 days in a row!', 7: 'One full week! 🎉', 14: 'Two weeks strong!', 30: 'A whole month! Legend.', 100: '100 days. Unreal.' }[n] || n + '-day streak!'; }
   function touchStreak(why) {
@@ -134,7 +136,7 @@
     var box = $('soc'); if (!box) return; var s = stats || { likes: 0, comments: 0, reposts: 0, plays: 0 };
     box.innerHTML = "<button class='ab" + (s.liked ? ' on' : '') + "' data-a='like' aria-pressed='" + !!s.liked + "'><i>" + (s.liked ? '♥' : '♡') + '</i><b>' + fmt(s.likes) + "</b><small>Like</small></button><button class='ab' data-a='cm'><i>💬</i><b>" + fmt(s.comments) + "</b><small>Comment</small></button><button class='ab" + (s.reposted ? ' on' : '') + "' data-a='rp'><i>🔁</i><b>" + fmt(s.reposts) + "</b><small>" + (s.reposted ? 'Reposted' : 'Repost') + "</small></button><button class='ab" + (s.saved ? ' on' : '') + "' data-a='sv'><i>" + (s.saved ? '🔖' : '🏷') + "</i><b>&nbsp;</b><small>" + (s.saved ? 'Saved' : 'Save') + "</small></button><button class='ab' data-a='card'><i>🖼</i><b>&nbsp;</b><small>Card</small></button>";
   }
-  function needIn() { toast('Sign in to do that'); show('auth'); }
+  function needIn(w) { if (window.rwAskSignIn && window.rwAskSignIn(w || 'like', true)) return; toast('Sign in to do that'); show('auth'); }
   var _rDet = window.rDet;
   window.rDet = function () {
     _rDet(); stats = null; cid = null;
@@ -201,9 +203,10 @@
   /* ---------- notifications ---------- */
   function drawBell(n) {
     var hd = document.querySelector('#home .hd'); if (!hd || !cloudOn()) return;
-    var b = $('bell'); if (!b) { b = document.createElement('button'); b.id = 'bell'; b.className = 'bell'; b.setAttribute('aria-label', 'Notifications'); hd.insertBefore(b, $('strk') || $('hav')); }
-    b.innerHTML = '🔔' + (n > 0 ? '<span>' + (n > 9 ? '9+' : n) + '</span>' : ''); b.classList.toggle('has', n > 0);
+    var b = $('bell'); if (!b) { b = document.createElement('button'); b.id = 'bell'; b.className = 'bell'; b.setAttribute('aria-label', 'Notifications'); hd.insertBefore(b, $('strk')); }
+    b.innerHTML = BELL + (n > 0 ? '<span>' + (n > 9 ? '9+' : n) + '</span>' : ''); b.classList.toggle('has', n > 0);
   }
+  window.rwDrawBell = function () { drawBell(0); };
   function pollBell() { if (!me() || !cloudOn()) return drawBell(0); sb().rpc('unread_count').then(function (r) { if (!r.error) drawBell(r.data || 0); }); }
   function nText(n) {
     var a = '<b>' + esc(n.actor_handle || 'Someone') + '</b>', t = n.title ? ' “' + esc(n.title) + '”' : '';
@@ -211,7 +214,7 @@
   }
   var NI = { like: '♥', comment: '💬', repost: '🔁', follow: '👥' };
   function openBell() {
-    if (!me()) return needIn();
+    if (!me()) return needIn('notif');
     var s = sheet("<h3>Notifications</h3><div id='nl' class='cml'><p class='mu'>Loading…</p></div>");
     sb().rpc('my_notifications').then(function (r) {
       var l = $('nl'); if (!l) return; var rows = r.data || [];

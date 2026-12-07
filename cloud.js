@@ -326,7 +326,7 @@
     box.innerHTML = h;
     if (c.cloudId && sb && user && c.owner !== user.id) sb.from('follows').select('followee').eq('follower', user.id).eq('followee', c.owner).maybeSingle().then(function (r) { var f = $('cfol'); if (f && r.data) f.textContent = '✓ Following'; });
   };
-  function needSignIn() { toast('Sign in to do that'); show('auth'); }
+  function needSignIn() { if (window.rwAskSignIn && window.rwAskSignIn('publish', true)) return; toast('Sign in to do that'); show('auth'); }
   var _openCh = window.openCh;
   window.openCh = function (c) { _openCh(c); if (c && c.cloudId && sb && user) sb.rpc('bump_play', { cid: c.cloudId }); };
 

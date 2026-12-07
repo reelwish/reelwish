@@ -261,7 +261,7 @@
       "<div class='dr-sc'><h5>Explore</h5>" + row('home', 'home', 'Home') + row('chal', 'grid', 'Challenges library') + row('mine', 'film', 'My Creations', badge(mineN)) + row('saved', 'bookmark', 'Saved challenges') + row('fav', 'heart', 'Favorites') +
       "<h5>Community</h5>" + row('feed', 'users', 'Community feed') + row('notif', 'bell', 'Notifications') + row('streak', 'flame', 'My streak') + row('invite', 'share', 'Invite friends') +
       "<h5>Account</h5>" + row('profile', 'user', 'My profile') + row('edit', 'edit', 'Edit profile') + row('plus', 'crown', 'Reelwish Plus', plusActive() ? "<em class='dr-b ok'>Active</em>" : "<em class='dr-b'>Upgrade</em>") + row('set', 'gear', 'Settings') +
-      (window.rwInstallRow ? row('install', 'dl', 'Install the app') : '') +
+      (window.rwCanInstall && rwCanInstall() ? row('install', 'dl', 'Install the app') : '') +
       "<h5>Help</h5>" + row('faq', 'help', 'Help & FAQ') + row('contact', 'mail', 'Contact support') + row('report', 'flag', 'Report a problem') + row('new', 'bulb', "What's new") +
       "<h5>About</h5>" + row('about', 'info', 'About Reelwish') + row('privacy', 'shield', 'Privacy policy') + row('terms', 'doc', 'Terms of use') +
       (u ? "<button class='dr-r dr-out' data-a='out'><span class='dr-i'>" + ic('out', 18) + "</span><span class='dr-t'>Sign out</span></button>" : '') +
@@ -299,11 +299,38 @@
     streak: function () { tab('home'); setTimeout(function () { var b = $('strk'); if (b) b.click(); else toast('Make a video to start your streak.'); }, 250); },
     invite: shareProfile, profile: function () { tab('prof'); }, edit: function () { openEdit(); },
     plus: function () { tab('prof'); setTimeout(function () { var p = $('pplus'); p && p.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (p) { p.classList.add('flash'); setTimeout(function () { p.classList.remove('flash'); }, 1400); } }, 250); },
-    install: function () { menu('set'); }, signin: function () { menu('set'); },
+    install: function () { window.rwInstallOpen ? rwInstallOpen() : menu('set'); }, signin: function () { menu('set'); },
     faq: faqSheet, contact: function () { supportMail('Reelwish support'); }, report: function () { supportMail('Reelwish problem report'); }, new: newsSheet, about: aboutSheet,
     privacy: function () { openLegal('privacy.html'); }, terms: function () { openLegal('terms.html'); },
     out: function () { var c = sb(); if (c) c.auth.signOut().then(function () { toast('Signed out'); window.rProf(); }); }
   };
+
+  /* ---------- ask guests to sign in ---------- */
+  var asked = false, REASONS = {
+    like: 'Sign in to like, comment, repost and save challenges.', publish: 'Sign in to publish your challenge to the community.', follow: 'Sign in to follow creators and see their new challenges.',
+    notif: 'Sign in to see who liked and commented on your challenges.', save: 'Sign in to keep your creations and streak safe on every device.', visit: 'Sign in to sync your creations and join the community.', plus: 'Sign in so Plus is tied to your account.'
+  };
+  window.rwAskSignIn = function (why, force) {
+    if (me() || !RWc().enabled) return false;
+    if (window.exporting && !force) return false;
+    var u = $('socs'); if (u && !force) return false;
+    asked = true; try { localStorage.setItem('rw_ask', String(Date.now())); } catch (x) { }
+    var d = window.rwSheet("<div class='pv ask'><div class='ask-i'>" + ic('user', 26) + "</div><h3 class='pn'>Want to sign in?</h3><p class='mu c'>" + E(REASONS[why] || REASONS.visit) + "</p><button class='btn' id='ask-in'>Sign in or create account</button><button class='lnk' id='ask-no'>Not now</button></div>");
+    d.querySelector('#ask-in').onclick = function () { d._close(); setTimeout(function () { window.show('auth'); }, 230); };
+    d.querySelector('#ask-no').onclick = function () { d._close(); };
+    T('signin_ask', { why: why || 'visit' }); return true;
+  };
+  function guestTimer() {
+    if (me() || !RWc().enabled) return;
+    var last = 0; try { last = +localStorage.getItem('rw_ask') || 0; } catch (x) { }
+    if (asked || Date.now() - last < 3 * 864e5) return;
+    var w = setInterval(function () {
+      if (me()) return clearInterval(w);
+      var inst = $('inst'); if (typeof cur !== 'undefined' && cur === 'home' && !document.querySelector('.gate') && !(inst && !inst.classList.contains('hide'))) { clearInterval(w); window.rwAskSignIn('visit'); }
+    }, 3000); setTimeout(function () { clearInterval(w); }, 90000);
+  }
+  if (window.rwTrack) { var _tr = window.rwTrack; window.rwTrack = function (e, p) { _tr(e, p); if (e === 'export_done' && !me() && !asked) setTimeout(function () { if (!document.querySelector('#socs')) window.rwAskSignIn('save'); }, 3500); }; }
+  setTimeout(function () { RWc().ready && RWc().ready.then(function () { setTimeout(guestTimer, 9000); }); }, 500);
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
@@ -328,7 +355,7 @@
     var b = document.createElement('button'); b.id = 'hbg'; b.className = 'hbg'; b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg>'; hd.insertBefore(b, hd.firstChild);
   }
-  var css = ".hbg{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-right:10px;flex:none;transition:transform .15s}.hbg:active{transform:scale(.92)}#home .hd{align-items:center}#home .hd .logo{margin-right:auto}" +
+  var css = ".aperks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 12px}.aperks>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}.aperks i{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 6px;border-radius:12px;background:rgba(124,92,255,.15);color:var(--lav)}.aperks b{display:block;font-size:14px}.aperks small{display:block;color:var(--mut);font-size:11px;line-height:1.3;margin-top:2px}#askip{display:block;width:100%;margin:6px 0 0}.afoot{text-align:center;color:var(--mut);font-size:12px;margin:12px 0 4px}.ask-i{width:56px;height:56px;border-radius:18px;margin:0 auto 8px;display:grid;place-items:center;background:linear-gradient(135deg,#ff2f92,#7c5cff);color:#fff}.ask .lnk{display:block;margin:10px auto 0}#home .hd{display:flex;align-items:center;gap:8px;padding-top:4px}#home .hd .logo{font-size:30px;line-height:1;margin-right:auto;white-space:nowrap}#home .hd .logo i{font-size:13px}#home .hd .bell,#home .hd .strk{margin:0;height:38px;min-width:38px;border-radius:13px;background:var(--card);border:1px solid var(--line);color:var(--ink);display:inline-grid;place-items:center;padding:0;transition:transform .15s,background .2s}#home .hd .bell:active,#home .hd .strk:active{transform:scale(.92)}#home .hd .bell.has{color:var(--pink);border-color:var(--pink)}#home .hd .bell span{top:-5px;right:-5px;min-width:17px;height:17px;font-size:10px}#home .hd .strk{display:inline-flex;gap:5px;padding:0 11px;font:800 14px Inter,system-ui,sans-serif;color:var(--mut)}#home .hd .strk svg .fl{fill:var(--line)}#home .hd .strk.on{background:linear-gradient(135deg,rgba(255,122,69,.2),rgba(255,47,109,.2));border-color:#ff7a45;color:var(--ink)}#home .hd .strk.on svg .fl{fill:url(#fgr)}#home .hd .strk.on:not(.done) svg{animation:fpulse 1.8s ease-in-out infinite}@keyframes fpulse{50%{transform:scale(1.18)}}.hbg{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-right:10px;flex:none;transition:transform .15s}.hbg:active{transform:scale(.92)}#home .hd{align-items:center}#home .hd .logo{margin-right:auto}" +
     ".pcov{height:150px;background-size:cover;background-position:center;position:relative;border-radius:0 0 28px 28px;margin:-8px -16px 0}.pcov:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,0) 40%,rgba(0,0,0,.2))}.pc-b{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:14px;z-index:2;background:rgba(0,0,0,.35)!important;color:#fff!important;border:0!important;border-radius:14px;width:40px;height:40px;display:grid;place-items:center;backdrop-filter:blur(8px)}.pc-l{right:auto;left:14px}" +
     ".pwrap{text-align:center;margin-top:-52px;position:relative;z-index:3}.pavw{position:relative;width:104px;margin:0 auto}.pavr{--p:0;display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;padding:4px;background:conic-gradient(#ff2f92 calc(var(--p)*1%),var(--line) 0);box-sizing:border-box}.pavr .pavi{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);box-sizing:border-box;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#ff2f92,#8b5cf6);color:#fff;font:800 34px Inter,system-ui,sans-serif}" +
     ".pcam{position:absolute;right:0;bottom:2px;width:32px;height:32px;border-radius:50%;border:3px solid var(--bg);background:var(--lav);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}" +
@@ -353,7 +380,8 @@
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     mountBtn(); paintHeader();
     var rh = window.rHome; if (rh && !rh._p) { window.rHome = function () { var r = rh.apply(this, arguments); mountBtn(); paintHeader(); return r; }; window.rHome._p = 1; }
-    if (me()) pullRemote();
+    RWc().ready && RWc().ready.then(function () { window.rwDrawBell && rwDrawBell(); });
+  if (me()) pullRemote();
     if (prof.dn && window.st && st.name === 'you' && prof.handle) st.name = prof.handle;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

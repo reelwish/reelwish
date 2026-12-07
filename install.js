@@ -61,6 +61,7 @@
   $('inst').addEventListener('click', function (e) { if (e.target === $('inst')) $('ilater').click(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('inst').classList.contains('hide')) $('ilater').click(); });
 
+  window.rwInstallOpen = function () { open(true); }; window.rwCanInstall = function () { return canInstall(); };
   // Manual entry in Settings: always works, ignores snooze
   window.rwInstallRow = function (host) {
     if (!host || !canInstall()) return;
@@ -72,8 +73,8 @@
   // When to nudge: 2nd visit onwards (after a few seconds on a main screen), or right after the first export
   var timer = null;
   function schedule() {
-    if (timer || !canInstall() || snoozed() || (S.visits < 2 && !S.afterExport)) return;
-    timer = setTimeout(function () { timer = null; if (['home', 'chal', 'mine', 'prof'].indexOf(cur) > -1) open(false); else schedule(); }, 6000);
+    if (timer || !canInstall() || snoozed()) return;
+    timer = setTimeout(function () { timer = null; if (['home', 'chal', 'mine', 'prof'].indexOf(cur) > -1) open(false); else schedule(); }, 2200);
   }
   if (window.rwTrack) { var _t = window.rwTrack; window.rwTrack = function (e, p) { _t(e, p); if (e === 'export_done' && !S.afterExport) { S.afterExport = 1; save(); setTimeout(function () { if (canInstall() && !snoozed()) { var w = setInterval(function () { if (['home', 'chal', 'mine', 'prof'].indexOf(cur) > -1) { clearInterval(w); open(false); } }, 2000); setTimeout(function () { clearInterval(w); }, 120000); } }, 4000); } }; }
   schedule();

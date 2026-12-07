@@ -124,3 +124,15 @@ revoke execute on function public.touch_streak(date) from public, anon; grant ex
 create function public.my_streak() returns table (cur int, best int, total int, last_day date)
 language sql stable security definer set search_path = public as $$ select cur, best, total, last_day from streaks where user_id = auth.uid(); $$;
 revoke execute on function public.my_streak() from public, anon; grant execute on function public.my_streak() to authenticated;
+
+-- ===== answer suggestions (answers surface only once 3 different people gave them) =====
+create table if not exists public.answer_votes (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  challenge text not null check (char_length(challenge) between 3 and 40 and challenge !~ '[<>]'),
+  q smallint not null check (q between 0 and 4),
+  answer text not null check (char_length(answer) between 1 and 30 and answer !~ '[<>]'),
+  created_at timestamptz not null default now(),
+  primary key (user_id, challenge, q, answer)
+);
+alter table public.answer_votes enable row level security;
+-- functions submit_answers(p_challenge text, p_answers text[]) and top_answers(p_challenge text, p_q int) are applied live (migration answer_suggestions)

@@ -8,10 +8,12 @@ window.RW_CONFIG = {
   posthogKey: 'phc_D7xkZ3umegQ6HAbAsdfwMGuDvARQfo28yTNwptd9EvuA',                     // PostHog project API key (phc_...). Empty = no analytics
   posthogHost: 'https://eu.i.posthog.com',
   sentryLoaderUrl: 'https://js.sentry-cdn.com/b557057dbd1a69a04042ee5af2ca8ca0.min.js',                // Sentry "Loader Script" URL: https://js.sentry-cdn.com/<key>.min.js. Empty = no error tracking
-  demoUnlock: true,                   // true = the "Premium preview" test checkbox works. Set false in production
+  demoUnlock: false,                  // keep false: no free premium bypass
   paymentProvider: 'paystack',        // 'paystack' (card + M-Pesa) or 'mpesa' (Daraja STK push)
   paymentsLive: false,                // flip to true after Paystack/M-Pesa edge functions + secrets are set up
   storeLinks: { android: '', ios: '' }, // optional: Play Store / App Store URLs once you publish native wrappers
   supportEmail: '',                   // optional: shown as the Contact/Report mailto. Empty = in-app feedback form
+  googleAuth: false,                  // true once Google OAuth is enabled in Supabase (shows the Google button)
+  phoneAuth: false,                   // true once an SMS provider is set up (shows the Phone option)
   minAge: 13
 };

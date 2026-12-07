@@ -152,3 +152,13 @@
   document.addEventListener('rw:age', maybeWelcome);
   maybeWelcome();
 })();
+
+// Hide sign-in methods that are not enabled yet, so nobody taps something that cannot work.
+(function () {
+  function fix() {
+    var C = window.RW_CONFIG || {}, g = document.getElementById('agoo'), m = document.querySelector('.mth'), or = document.querySelector('#astep1 .or');
+    if (!C.googleAuth) { if (g) g.style.display = 'none'; if (or) or.style.display = 'none'; }
+    if (!C.phoneAuth && m) m.style.display = 'none';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
