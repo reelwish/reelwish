@@ -12,5 +12,6 @@ window.RW_CONFIG = {
   paymentProvider: 'paystack',        // 'paystack' (card + M-Pesa) or 'mpesa' (Daraja STK push)
   paymentsLive: false,                // flip to true after Paystack/M-Pesa edge functions + secrets are set up
   storeLinks: { android: '', ios: '' }, // optional: Play Store / App Store URLs once you publish native wrappers
+  supportEmail: '',                   // optional: shown as the Contact/Report mailto. Empty = in-app feedback form
   minAge: 13
 };
