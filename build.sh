@@ -2,7 +2,7 @@
 # Builds the public site into dist/ (used by Vercel; mirrors .github/workflows/pages.yml).
 set -e
 rm -rf dist && mkdir dist
-cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js privacy.html terms.html manifest.webmanifest dist/
+cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js privacy.html terms.html manifest.webmanifest dist/
 cp -r icons dist/icons
 SITE_URL="${SITE_URL:-}"
 if [ -z "$SITE_URL" ] && [ -n "$VERCEL_PROJECT_PRODUCTION_URL" ] && [ "$VERCEL_ENV" = "production" ]; then SITE_URL="https://$VERCEL_PROJECT_PRODUCTION_URL/"; fi
