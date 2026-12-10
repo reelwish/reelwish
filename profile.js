@@ -260,7 +260,7 @@
       (sk ? "<div class='dr-st'>🔥 <b>" + sk + "-day streak</b><small>Make a video today to keep it going</small></div>" : '') +
       "<div class='dr-sc'><h5>Explore</h5>" + row('home', 'home', 'Home') + row('chal', 'grid', 'Challenges library') + row('mine', 'film', 'My Creations', badge(mineN)) + row('saved', 'bookmark', 'Saved challenges') + row('fav', 'heart', 'Favorites') +
       "<h5>Community</h5>" + row('feed', 'users', 'Community feed') + row('notif', 'bell', 'Notifications') + row('streak', 'flame', 'My streak') + row('invite', 'share', 'Invite friends') +
-      "<h5>Account</h5>" + row('profile', 'user', 'My profile') + row('edit', 'edit', 'Edit profile') + row('plus', 'crown', 'Reelwish Plus', plusActive() ? "<em class='dr-b ok'>Active</em>" : "<em class='dr-b'>Upgrade</em>") + row('set', 'gear', 'Settings') +
+      "<h5>Account</h5>" + row('profile', 'user', 'My profile') + row('edit', 'edit', 'Edit profile') + row('plus', 'crown', 'Reelwish Plus', plusActive() ? "<em class='dr-b ok'>Active</em>" : "<em class='dr-b'>Upgrade</em>") + row('set', 'gear', 'Settings') + row('recs', 'sparkle', 'Suggestions & privacy') +
       (window.rwCanInstall && rwCanInstall() ? row('install', 'dl', 'Install the app') : '') +
       "<h5>Help</h5>" + row('faq', 'help', 'Help & FAQ') + row('contact', 'mail', 'Contact support') + row('report', 'flag', 'Report a problem') + row('new', 'bulb', "What's new") +
       "<h5>About</h5>" + row('about', 'info', 'About Reelwish') + row('privacy', 'shield', 'Privacy policy') + row('terms', 'doc', 'Terms of use') +
@@ -299,6 +299,7 @@
     streak: function () { tab('home'); setTimeout(function () { var b = $('strk'); if (b) b.click(); else toast('Make a video to start your streak.'); }, 250); },
     invite: shareProfile, profile: function () { tab('prof'); }, edit: function () { openEdit(); },
     plus: function () { tab('prof'); setTimeout(function () { var p = $('pplus'); p && p.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (p) { p.classList.add('flash'); setTimeout(function () { p.classList.remove('flash'); }, 1400); } }, 250); },
+    recs: function () { window.rwRecInfo ? rwRecInfo() : menu('set'); },
     install: function () { window.rwInstallOpen ? rwInstallOpen() : menu('set'); }, signin: function () { menu('set'); },
     faq: faqSheet, contact: function () { supportMail('Reelwish support'); }, report: function () { supportMail('Reelwish problem report'); }, new: newsSheet, about: aboutSheet,
     privacy: function () { openLegal('privacy.html'); }, terms: function () { openLegal('terms.html'); },

@@ -49,3 +49,23 @@ Reports land in `public.reports`. A challenge with 3 reports is auto-hidden (`st
 
 ## Never put these in the front end or the repo
 `service_role` key, `PAYSTACK_SECRET_KEY`, M-Pesa secrets. They only live in Supabase function secrets.
+
+## Recommendation engine (`rec` edge function)
+
+Answer suggestions are produced by `backend/supabase/functions/rec` (deployed with `verify_jwt = false` so guests get suggestions too).
+
+| Source | What it gives | Terms / notes |
+|---|---|---|
+| Apple Music charts (`rss.marketingtools.apple.com`) | Official "most played" songs and albums per country (18 storefronts). Artists and the **global** chart are derived from these. | Public feed, shown with attribution ("Apple Music"). No artwork or audio is used. |
+| Apple iTunes Search / Lookup | Search, verified song / artist / album records, release dates, artist top songs (personalisation). | Public API, cached up to 24 h to stay inside the rate limit. Only search terms are sent, never user identity. |
+| MusicBrainz (CC0 core data) | Artist country of origin, so "Kenyan artists" are really from Kenya. | Max 1 request/second with a descriptive User-Agent. Wrong or missing rows can be fixed by hand: set `rec_entity.origin_country` and `locked = true`. |
+| `rec_editorial` table | Curated ideas for non-music questions (food, places, goals, ...), per country. | Edit rows in Supabase, no deploy needed. Always labelled "Editorial". |
+| `answer_votes` | Anonymous community answers, shown only when 3+ different people gave the same answer. | Opt-out in the app. |
+
+Scheduling: `pg_cron` job `rec-tick` calls the function every 5 minutes. Each tick is throttled (charts refresh when older than 6 h, artist verification runs in small batches), so a public caller cannot make the server hammer providers.
+If a provider is down the engine serves the last stored snapshot (the UI shows how old it is); if nothing is stored the app falls back to the built-in quick ideas and manual entry.
+
+**Not integrated, on purpose**
+- **Spotify**: no public charts API, and its developer terms restrict how its data may be stored and used for recommendation features. It needs per-app credentials; add an adapter in `providers.ts` only after reviewing the current Developer Terms.
+- **YouTube Music**: there is no public charts API and scraping its charts breaks its terms. The YouTube Data API (`videos.list?chart=mostPopular`) returns video titles, not verified song / artist pairs, so it is not used.
+- **Chartmetric**: a paid commercial licence is required. The `providers.ts` structure (one function per provider that returns ranked items) is where it would plug in once you hold a licence.
