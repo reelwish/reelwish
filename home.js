@@ -19,7 +19,7 @@
   function svg(cat, s) { return "<svg class='ic' width='" + (s || 22) + "' height='" + (s || 22) + "' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + (ICON[cat] || ICON.Personality) + '</svg>'; }
   window.rwIcon = svg;
   function palSeed(cat) { var i = CATS.indexOf(cat); return i < 0 ? 0 : i; }
-  function art(c, w, h) { var ph = window.rwPhoto && rwPhoto(c); if (ph) return ph; return window.rwPaint ? window.rwPaint(c.n, palSeed(c.cat), w, h) : ''; }
+  function art(c, w, h) { var ph = window.rwPhoto && rwPhoto(c); if (ph) return ph; return window.rwPeopleArt ? window.rwPeopleArt(c.n, c.cat, w, h) : (window.rwPaint ? window.rwPaint(c.n, palSeed(c.cat), w, h) : ''); }
   function plays(c) { var h = 0; for (var i = 0; i < c.n.length; i++) h = (h * 31 + c.n.charCodeAt(i)) >>> 0; return (2 + h % 90) / 10 + 'K'; }
 
   /* trending set: wider than the original 3 */
@@ -56,7 +56,7 @@
       "<div class='fin'><span class='chip'>" + svg(f.cat, 14) + ' ' + esc(f.cat) + " · Trending</span><h2>" + esc(f.n) + "</h2><p>" + esc(ds(f)) + "</p><button class='pill glow' data-o='" + f.id + "'>Make yours <span>→</span></button></div>" +
       "<div class='fbadge' aria-hidden='true'>" + svg(f.cat, 54) + "</div><div class='fcount'><i></i> " + plays(f) + ' made this week</div>';
     $('cdots').innerHTML = FT.map(function (_, i) { return "<i data-f='" + i + "' class='" + (i === fi ? 'on' : '') + "'><b></b></i>"; }).join('');
-    $('cats').innerHTML = CATS.map(function (c, i) { return "<button class='vb' data-v='" + c + "' style='--i:" + i + "'><span class='vi' style='background-image:url(" + (window.rwPaint ? window.rwPaint('cat' + c, palSeed(c), 96, 96) : '') + ")'>" + svg(c, 24) + "</span>" + c + '</button>'; }).join('');
+    $('cats').innerHTML = CATS.map(function (c, i) { return "<button class='vb' data-v='" + c + "' style='--i:" + i + "'><span class='vi' style='background-image:url(" + (window.rwPeopleArt ? window.rwPeopleArt('cat' + c, c, 96, 96) : (window.rwPaint ? window.rwPaint('cat' + c, palSeed(c), 96, 96) : '')) + ")'>" + svg(c, 24) + "</span>" + c + '</button>'; }).join('');
     var tr = $('trow');
     if (!shown) {
       tr.innerHTML = [0, 1, 2, 3].map(function () { return "<div class='mc sk'></div>"; }).join('');

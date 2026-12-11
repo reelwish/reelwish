@@ -69,6 +69,7 @@
   function avHtml(cls, big) {
     var src = prof.avUrl || prof.av;
     if (src) return '<img class="' + cls + '" src="' + E(src) + '" alt="" width="' + big + '" height="' + big + '" style="object-fit:cover">';
+    if (window.rwAvatar) return '<img class="' + cls + '" src="' + window.rwAvatar((me() && me().id) || nm(), 120) + '" alt="" width="' + big + '" height="' + big + '" style="object-fit:cover">';
     return '<span class="' + cls + '">' + E((nm().charAt(0) || 'Y').toUpperCase()) + '</span>';
   }
   var counts = { followers: null, following: null }, plusOn = false;
@@ -93,7 +94,7 @@
     var it = [!!(prof.avUrl || prof.av), !!(prof.dn), !!(prof.bio), !!(prof.country), any, !!(me() && me().email), !!(window.st && st.name && st.name !== 'you')];
     return Math.round(it.filter(Boolean).length / it.length * 100);
   }
-  function coverArt() { try { return window.rwPaint ? 'url(' + window.rwPaint('cover' + nm(), 3, 640, 220) + ')' : 'linear-gradient(135deg,#ff2f92,#8b5cf6)'; } catch (x) { return 'linear-gradient(135deg,#ff2f92,#8b5cf6)'; } }
+  function coverArt() { try { return window.rwScene ? 'url(' + window.rwScene('cover' + nm(), 'Community', 640, 220) + ')' : window.rwPaint ? 'url(' + window.rwPaint('cover' + nm(), 3, 640, 220) + ')' : 'linear-gradient(135deg,#ff2f92,#8b5cf6)'; } catch (x) { return 'linear-gradient(135deg,#ff2f92,#8b5cf6)'; } }
   function linkIcons(show) {
     var l = prof.links || {}, h = NET.map(function (n) { return netChip(n.k, linkUrl(n, l[n.k])); }).join('');
     return h ? '<div class="pnets">' + h + '</div>' : '';
@@ -215,7 +216,7 @@
       var p = r.data && (Array.isArray(r.data) ? r.data[0] : r.data), box = d.querySelector('.pv'); if (!box) return;
       if (!p) { box.innerHTML = "<p class='mu c'>This profile is not available.</p>"; return; }
       var nets = p.links && typeof p.links === 'object' ? NET.map(function (n) { return netChip(n.k, linkUrl(n, p.links[n.k])); }).join('') : '';
-      var av = p.avatar_url ? "<img class='pavi' src='" + E(p.avatar_url) + "' alt='' width='84' height='84' style='object-fit:cover'>" : "<span class='pavi'>" + E(((p.handle || 'R').charAt(0)).toUpperCase()) + "</span>";
+      var av = p.avatar_url ? "<img class='pavi' src='" + E(p.avatar_url) + "' alt='' width='84' height='84' style='object-fit:cover'>" : (window.rwAvatar ? "<img class='pavi' src='" + window.rwAvatar(uid || p.handle || 'r', 120) + "' alt='' width='84' height='84' style='object-fit:cover'>" : "<span class='pavi'>" + E(((p.handle || 'R').charAt(0)).toUpperCase()) + "</span>");
       var mineId = me() && me().id === uid;
       box.innerHTML = "<div class='pavr' style='--p:100;margin:0 auto 8px'>" + av + "</div><h3 class='pn'>" + E(p.display_name || p.handle || 'Creator') + (p.is_plus ? " <span class='pplus'>" + ic('crown', 12) + " Plus</span>" : '') + "</h3><p class='ph'>@" + E(String(p.handle || '').replace(/\s+/g, '').toLowerCase()) + (p.country ? ' · ' + E(p.country) : '') + "</p>" +
         (p.bio ? "<p class='pb2'>" + E(p.bio) + "</p>" : '') + (nets ? "<div class='pnets'>" + nets + "</div>" : '') +
@@ -233,7 +234,7 @@
   window.rwViewProfile = viewProfile;
 
   function shareProfile() {
-    var url = (cfg().siteUrl && cfg().siteUrl.indexOf('__') < 0 ? cfg().siteUrl : location.origin + location.pathname), t = 'Join me on Reelwish: ' + nm() + ' is making challenge videos.';
+    var url = (cfg().siteUrl && cfg().siteUrl.indexOf('__') < 0 ? cfg().siteUrl : location.origin + location.pathname) + (me() ? '?ref=' + me().id : ''), t = 'Join me on Reelwish: ' + nm() + ' is making challenge videos.';
     T('profile_share');
     if (navigator.share) navigator.share({ title: 'Reelwish', text: t, url: url }).catch(function () { });
     else if (navigator.clipboard) navigator.clipboard.writeText(t + ' ' + url).then(function () { toast('Link copied ✓'); }); else toast(url);

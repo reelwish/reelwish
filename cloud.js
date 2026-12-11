@@ -291,10 +291,10 @@
   }
   function drawFeed() {
     var box = $('cfeed'); if (!box) return;
-    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button><button class='opt" + (feedSort === 'following' ? ' sel' : '') + "' data-fs='following'>👥 Following</button><button class='opt" + (feedSort === 'saved' ? ' sel' : '') + "' data-fs='saved'>🔖 Saved</button><button class='opt" + (feedSort === 'reposts' ? ' sel' : '') + "' data-fs='reposts'>🔁 Reposts</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
+    box.innerHTML = "<div class='sh' style='margin-top:18px'><h3>Community</h3></div><div class='cvp' style='margin:0 0 8px'><button class='opt" + (feedSort === 'trending' ? ' sel' : '') + "' data-fs='trending'>🔥 Trending</button><button class='opt" + (feedSort === 'new' ? ' sel' : '') + "' data-fs='new'>New</button><button class='opt" + (feedSort === 'following' ? ' sel' : '') + "' data-fs='following'>👥 Friends</button><button class='opt" + (feedSort === 'saved' ? ' sel' : '') + "' data-fs='saved'>🔖 Saved</button><button class='opt" + (feedSort === 'reposts' ? ' sel' : '') + "' data-fs='reposts'>🔁 Reposts</button></div><div id='cfl'><p class='mu'>Loading…</p></div>";
     loadFeed().then(function (rows) {
       var l = $('cfl'); if (!l) return;
-      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th'" + (window.rwArt || r.cover_url ? "><img alt='' loading='lazy' src='" + (r.cover_url ? esc(r.cover_url) : window.rwArt(r.id, 96, 96)) + "'>" : " style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦") + "</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · ♥ " + (r.likes || 0) + " · 💬 " + (r.comments || 0) + " · ▷ " + r.plays + (r.reposted_by ? "<br>🔁 " + esc(r.reposted_by) + " reposted" : '') + "</small></span><span class='fl" + (r.liked ? ' on' : '') + "' role='button' tabindex='0' data-fl='" + i + "' aria-label='Like'>" + (r.liked ? '♥' : '♡') + "</span></button>"; }).join('') : "<p class='mu'>" + (feedSort === 'following' ? (user ? 'Follow creators to fill this feed.' : 'Sign in to follow creators.') : feedSort === 'saved' ? (user ? 'Nothing saved yet. Tap 🏷 Save on a challenge.' : 'Sign in to see what you saved.') : feedSort === 'reposts' ? (user ? 'No reposts yet.' : 'Sign in to see your reposts.') : 'No community challenges yet. Be the first: make your own and publish it!') + "</p>";
+      l.innerHTML = rows.length ? rows.map(function (r, i) { return "<button class='row2' data-cf='" + i + "'><span class='th'" + (window.rwArt || r.cover_url ? "><img alt='' loading='lazy' src='" + (r.cover_url ? esc(r.cover_url) : window.rwArt(r.id, 96, 96)) + "'>" : " style='background:linear-gradient(150deg,#7c5cff,#ff4f87)'>✦") + "</span><span><b>" + esc(r.title) + "</b><small>by " + esc(r.handle || 'someone') + " · ♥ " + (r.likes || 0) + " · 💬 " + (r.comments || 0) + " · ▷ " + r.plays + (r.reposted_by ? "<br>🔁 " + esc(r.reposted_by) + " reposted" : '') + (r.rel && window.rwCircleLabel ? "<br><em class='crel'>👥 " + esc(r.rel === 'staff' ? 'From the Reelwish team' : window.rwCircleLabel(r.rel)) + "</em>" : '') + "</small></span><span class='fl" + (r.liked ? ' on' : '') + "' role='button' tabindex='0' data-fl='" + i + "' aria-label='Like'>" + (r.liked ? '♥' : '♡') + "</span></button>"; }).join('') : "<p class='mu'>" + (feedSort === 'following' ? (user ? 'Challenges from friends, people you invited and people you follow show up here. Invite a friend or follow a creator to fill it.' : 'Sign in to see your friends.') : feedSort === 'saved' ? (user ? 'Nothing saved yet. Tap 🏷 Save on a challenge.' : 'Sign in to see what you saved.') : feedSort === 'reposts' ? (user ? 'No reposts yet.' : 'Sign in to see your reposts.') : 'No community challenges yet. Be the first: make your own and publish it!') + "</p>";
     }).catch(function () { var l = $('cfl'); if (l) l.innerHTML = "<p class='mu'>Could not load the community feed. Check your connection.</p>"; });
   }
   var _rChal = window.rChal;
@@ -330,6 +330,30 @@
   var _openCh = window.openCh;
   window.openCh = function (c) { _openCh(c); if (c && c.cloudId && sb && user) sb.rpc('bump_play', { cid: c.cloudId }); };
 
+  function doPublish(c, coverUrl, quiet) {
+    if (!c || c.cloudId || !user) return;
+    sb.from('challenges').insert({ owner: user.id, title: c.n, questions: c.qs.map(function (q) { return q[0]; }), cover_url: coverUrl || null }).select('id').single().then(function (r) {
+      if (r.error) return quiet ? toast('Saved on your phone. Publish it from the challenge page to get likes.') : toast(/row-level|policy/i.test(r.error.message) ? 'A parent or guardian must agree to your account before you can publish.' : /limit/i.test(r.error.message) ? 'Daily publish limit reached.' : 'Could not publish. Try again.');
+      c.cloudId = r.data.id; c.owner = user.id; var o = CU.filter(function (x) { return clean(x.n, 40) === c.n; })[0]; if (o) { o.cloudId = c.cloudId; o.owner = user.id; cu(); }
+      c.cover = coverUrl || undefined; feedAt = 0; rwTrack('publish', { auto: !!quiet }); toast(quiet ? 'Published to the community 🌍 People can now like, comment and follow you.' : 'Published! Share the link to get it trending 🔥'); if (window.st && st.ch === c) rDet();
+    });
+  }
+  // a new challenge is published to the community by default (switch off on the create screen)
+  (function () {
+    var mk = $('mkc'); if (!mk || $('cpubchk')) return; var b = $('csv'); if (!b) return;
+    var l = document.createElement('label'); l.className = 'chk'; l.style.margin = '12px 0'; l.innerHTML = "<input type='checkbox' id='cpubchk' checked><span>Share it with the community so people can like, comment and follow me</span>"; b.parentNode.insertBefore(l, b);
+    var sv = null; try { sv = localStorage.getItem('rw_autopub'); } catch (x) { } if (sv === '0') $('cpubchk').checked = false;
+    $('cpubchk').onchange = function () { try { localStorage.setItem('rw_autopub', this.checked ? '1' : '0'); } catch (x) { } };
+  })();
+  document.addEventListener('click', function (e) {
+    var sv = e.target.closest && e.target.closest('#csv'); if (!sv || !cloudOn) return;
+    var chk = $('cpubchk'); if (chk && !chk.checked) return;
+    setTimeout(function () {
+      var c = window.st && st.ch; if (!c || !c.mine || c.cloudId || window.cur !== 'det') return;
+      if (!user) { toast('Sign in to share it with the community and get likes.'); return; }
+      doPublish(c, null, true);
+    }, 700);
+  });
   document.addEventListener('click', function (e) {
     var t = e.target, c = st.ch;
     if (t.closest('#cpub')) {

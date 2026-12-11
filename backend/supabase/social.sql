@@ -136,3 +136,8 @@ create table if not exists public.answer_votes (
 );
 alter table public.answer_votes enable row level security;
 -- functions submit_answers(p_challenge text, p_answers text[]) and top_answers(p_challenge text, p_q int) are applied live (migration answer_suggestions)
+
+-- ===== circle (applied as migration circle_activity) =====
+-- profiles.is_staff / share_activity / invited_by; table challenge_done (answers shared with a person's circle only);
+-- functions circle_of (internal), record_done, circle_activity, circle_answers, claim_invite; get_feed now ranks the circle higher
+-- and returns cover_url + rel; get_feed('following') returns only the circle. Staff are marked by SQL:  update profiles set is_staff = true where handle = '...';

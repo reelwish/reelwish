@@ -54,6 +54,7 @@
     var o = ansStore(), rec = o[k] || {};
     a.forEach(function (v, i) { v = String(v || '').trim(); if (!v) return; var l = (rec[i] || []).filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); }); l.unshift(v); rec[i] = l.slice(0, 4); });
     o[k] = rec; try { localStorage.setItem('rw_ans', JSON.stringify(o)); } catch (x) { }
+    if (window.rwCircle) window.rwCircle.done(k, a);
     var c = RWc().sb && RWc().sb(), u = RWc().user && RWc().user();
     if (c && u && window.rwRec.shareAnswers()) c.rpc('submit_answers', { p_challenge: k, p_answers: a.map(function (v) { return String(v || '').trim().slice(0, 30); }) }).then(function () { }, function () { });
   }
@@ -85,7 +86,7 @@
   }
 
   /* ---------- rendering ---------- */
-  var LAB = { chart: 'Official chart', recommended: 'Recommended', editorial: 'Editorial', community: 'Community', search: 'Search', history: 'Yours' };
+  var LAB = { chart: 'Official chart', recommended: 'Recommended', editorial: 'Editorial', community: 'Community', search: 'Search', history: 'Yours', circle: 'Your circle' };
   function chip(it, sec) {
     var k = it.key || ('x:' + N(it.text)); S.items[k] = { it: it, sec: sec };
     var one = !it.sub && !it.badge;
@@ -104,10 +105,15 @@
     var box = $('asg'); if (!box || !st.ch) return; opts = opts || {};
     S.items = {}; var out = '', secs = (resp && resp.sections) || [];
     if (S.hits) secs = S.hits.concat(secs.filter(function (s) { return s.id !== 'search'; }));
-    var own = ownSection(); var have = {};
+    var have = {}, used = {}; (st.ans || []).forEach(function (v, i) { if (v && i !== st.i) used[N(v)] = 1; });
+    if (S.circ && S.circ.length && personalised() !== null) {
+      var seenC = {}, ci = S.circ.filter(function (r) { var k = N(r.answer); if (!k || used[k] || seenC[k]) return false; seenC[k] = 1; return true; }).slice(0, 4).map(function (r) { var nm = r.display_name || r.handle || 'A friend'; return { text: r.answer, title: r.answer, key: 'cc:' + N(r.answer), badge: nm + ' · ' + (window.rwCircleLabel ? window.rwCircleLabel(r.rel) : 'in your circle') }; });
+      if (ci.length) secs = [{ id: 'circle', label: 'circle', title: 'People close to you answered', note: 'Answers from friends, people you invited, people you follow and the Reelwish team. Only people who share their activity appear.', items: ci }].concat(secs);
+    }
+    var own = ownSection();
     secs.forEach(function (s) { s.items.forEach(function (i) { have[N(i.text)] = 1; }); });
     if (own) { own.items = own.items.filter(function (i) { return !have[N(i.text)]; }); if (own.items.length) secs = [own].concat(secs); }
-    secs.forEach(function (s) { if (s.items.length) out += secHtml(s); });
+    var shownK = {}; secs.forEach(function (s) { s.items = s.items.filter(function (i) { var k = N(i.text); if (shownK[k]) return false; shownK[k] = 1; return true; }); if (s.items.length) out += secHtml(s); });
     var degraded = !resp || resp.error || !secs.some(function (s) { return s.id !== 'mine'; });
     if (degraded && S.defaults.length) {
       var d = S.defaults.filter(function (x) { return !have[N(x)]; });
@@ -146,6 +152,7 @@
     _q2.apply(this, arguments); ensureUi();
     S.seq++; S.rounds = 0; S.hits = null; S.q = ''; S.exclude = [];
     S.defaults = [].map.call(($('asg') || document).querySelectorAll('[data-s]'), function (b) { return b.dataset.s; });
+    S.circ = []; var qi = st.i, tt = st.ch.n; if (window.rwCircle) window.rwCircle.answers(tt, qi).then(function (rows) { if (st.ch && st.ch.n === tt && st.i === qi) { S.circ = rows; if (S.resp) paint(S.resp); } });
     skeleton(); bar(null); load();
   };
   function load(extra) {
@@ -230,13 +237,16 @@
       "<div class='nw'><b class='rb rb-chart'>Official chart</b><span><small>A ranking published by the named source (Apple Music's most played chart for a country). We never reorder or invent chart positions.</small></span></div>" +
       "<div class='nw'><b class='rb rb-recommended'>Recommended</b><span><small>Our own algorithm, based on what you picked before (for example songs by an artist you chose). The records are still verified on Apple Music.</small></span></div>" +
       "<div class='nw'><b class='rb rb-editorial'>Editorial</b><span><small>Ideas curated by Reelwish for questions that have no chart. Ordered for your country.</small></span></div>" +
+      "<div class='nw'><b class='rb rb-circle'>Your circle</b><span><small>Answers from friends, people you invited, people you follow and the Reelwish team. They appear only if they share their activity, and never for under-18 accounts.</small></span></div>" +
       "<div class='nw'><b class='rb rb-community'>Community</b><span><small>Answers at least three different Reelwish users gave. Anonymous.</small></span></div>" +
       "<p class='mu' style='font-size:12px'>Artist origin (for example \"Kenyan artists\") comes from MusicBrainz community data and can occasionally be wrong or missing. Type your own answer any time.</p>" +
       "<label class='pe-sw'><input type='checkbox' id='rc-p'" + (personalised() ? ' checked' : '') + "><span>Personalise suggestions on this device</span></label>" +
       "<label class='pe-sw'><input type='checkbox' id='rc-s'" + (window.rwRec.shareAnswers() ? ' checked' : '') + "><span>Share my answers anonymously to help popular suggestions</span></label>" +
+      "<label class='pe-sw'><input type='checkbox' id='rc-a'" + (window.rwCircle && window.rwCircle.shareActivity() ? ' checked' : '') + "><span>Show my activity to my circle (\"Kevia did this challenge\")</span></label>" +
       "<button class='btn alt' id='rc-r'>Reset what Reelwish learned</button></div>");
     d.querySelector('#rc-p').onchange = function () { window.rwRec.personalise(this.checked); };
     d.querySelector('#rc-s').onchange = function () { window.rwRec.shareAnswers(this.checked); };
+    d.querySelector('#rc-a').onchange = function () { window.rwCircle && window.rwCircle.shareActivity(this.checked); };
     d.querySelector('#rc-r').onclick = function () { window.rwRec.reset(); d._close(); };
   }
 
@@ -250,7 +260,7 @@
   var css = document.createElement('style');
   css.textContent = ".rcb{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px;font-size:13px;color:var(--mut)}.rcb b{color:var(--ink)}.rcb button{background:none;border:0;color:var(--lav);font:700 13px Inter,system-ui,sans-serif;cursor:pointer;padding:4px 2px}" +
     ".asl{display:flex!important;align-items:center;gap:6px;flex-basis:100%;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.03em;color:var(--mut);margin:10px 2px 0}.asl:first-child{margin-top:0}" +
-    ".rb{display:inline-block;border-radius:99px;padding:2px 8px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.rb-chart{background:rgba(23,178,106,.16);color:#17b26a}.rb-recommended{background:rgba(124,92,255,.18);color:#8b6bff}.rb-editorial{background:rgba(255,159,28,.18);color:#f59a0c}.rb-community{background:rgba(255,47,146,.16);color:#ff2f92}.rb-search{background:rgba(74,163,255,.18);color:#3d93f0}.rb-history{background:rgba(150,150,170,.2);color:var(--mut)}" +
+    ".rb{display:inline-block;border-radius:99px;padding:2px 8px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.rb-chart{background:rgba(23,178,106,.16);color:#17b26a}.rb-recommended{background:rgba(124,92,255,.18);color:#8b6bff}.rb-editorial{background:rgba(255,159,28,.18);color:#f59a0c}.rb-community{background:rgba(255,47,146,.16);color:#ff2f92}.rb-search{background:rgba(74,163,255,.18);color:#3d93f0}.rb-circle{background:rgba(255,196,46,.2);color:#f0b020}.rb-history{background:rgba(150,150,170,.2);color:var(--mut)}" +
     ".opt.rc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;border-radius:16px;padding:8px 13px;max-width:100%}.opt.rc.one{flex-direction:row}.rc .rt{font-weight:700;font-size:14px;line-height:1.25}.rc small{color:var(--mut);font-size:12px;font-weight:500}.rc em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--lav);line-height:1.3}" +
     ".rc-none{border-style:dashed!important;color:var(--mut)!important;margin-top:6px}.rcn{flex-basis:100%;color:var(--mut);font-size:13px;margin:8px 2px 0}.rcf{color:var(--mut);font-size:11.5px;line-height:1.5;margin:14px 2px 0}.rcf a{color:var(--lav);font-weight:700;text-decoration:none}" +
     ".sk{display:block;height:36px;width:120px;border-radius:99px;background:linear-gradient(90deg,var(--card),rgba(124,92,255,.18),var(--card));background-size:200% 100%;animation:rcsk 1.2s linear infinite}.sk.w2{width:160px}.sk.w3{width:90px}@keyframes rcsk{to{background-position:-200% 0}}" +
