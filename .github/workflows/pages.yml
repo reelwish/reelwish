@@ -34,7 +34,7 @@ jobs:
           DEMO_UNLOCK: ${{ vars.DEMO_UNLOCK }}
         run: |
           mkdir dist
-          cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js creations.js profile.js rec.js circle.js art.js privacy.html terms.html manifest.webmanifest dist/
+          cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js creations.js profile.js rec.js circle.js art.js photos.js privacy.html terms.html manifest.webmanifest dist/
           cp -r icons dist/icons
           cp -r img dist/img
           ls dist/img/covers | grep -Ei '\.(jpe?g|png|webp)$' | awk 'BEGIN{printf "["} {printf "%s\"%s\"", (NR>1?",":""), $0} END{print "]"}' > dist/img/covers/manifest.json

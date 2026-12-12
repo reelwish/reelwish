@@ -1,11 +1,10 @@
-.DS_Store
-node_modules/
-*.log
-.env
 
-.env
 *.local
-node_modules/
-supabase/.temp/
+*.log
+.DS_Store
+.env
 backend/supabase/.temp/
 dist/
+node_modules/
+photos-src/
+supabase/.temp/
