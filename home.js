@@ -25,7 +25,7 @@
   /* trending set: wider than the original 3 */
   function setup() {
     var by = function (t) { return CHS.filter(function (c) { return c.n === t; })[0]; };
-    var f = ['My Top 5 Songs of 2026', 'My Red & Green Flags', 'My Christmas List', '2026 Recap', 'My Wishlist'].map(by).filter(Boolean);
+    var f = ['My 2026 in five answers', 'My Top 5 Songs of 2026', 'My Red & Green Flags', 'My Christmas List', '2026 Recap', 'My Wishlist'].map(by).filter(Boolean);
     if (f.length >= 3) { FT.length = 0; f.forEach(function (c) { FT.push(c); }); }
     var seen = {}, t = [];
     FT.concat(CHS).forEach(function (c) { if (!seen[c.id] && t.length < 10) { seen[c.id] = 1; t.push(c); } });
@@ -54,7 +54,7 @@
     feat.style.background = '#1a0f2a';
     feat.innerHTML = "<div class='fbg' style=\"background-image:url('" + art(f, 540, 360) + "')\"></div><div class='orb o1'></div><div class='orb o2'></div>" +
       "<div class='fin'><span class='chip'>" + svg(f.cat, 14) + ' ' + esc(f.cat) + " · Trending</span><h2>" + esc(f.n) + "</h2><p>" + esc(ds(f)) + "</p><button class='pill glow' data-o='" + f.id + "'>Make yours <span>→</span></button></div>" +
-      "<div class='fbadge' aria-hidden='true'>" + svg(f.cat, 54) + "</div><div class='fcount'><i></i> " + plays(f) + ' made this week</div>';
+      "<div class='fbadge' aria-hidden='true'>" + svg(f.cat, 54) + "</div><div class='fcount'><i></i> " + 'Five questions \u00b7 about a minute</div>';
     $('cdots').innerHTML = FT.map(function (_, i) { return "<i data-f='" + i + "' class='" + (i === fi ? 'on' : '') + "'><b></b></i>"; }).join('');
     $('cats').innerHTML = CATS.map(function (c, i) { return "<button class='vb' data-v='" + c + "' style='--i:" + i + "'><span class='vi' style='background-image:url(" + (window.rwPeopleArt ? window.rwPeopleArt('cat' + c, c, 96, 96) : (window.rwPaint ? window.rwPaint('cat' + c, palSeed(c), 96, 96) : '')) + ")'>" + svg(c, 24) + "</span>" + c + '</button>'; }).join('');
     var tr = $('trow');

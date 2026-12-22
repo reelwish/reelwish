@@ -48,6 +48,14 @@
   var _frame = window.frame;
   window.frame = function (c, t) {
     _frame(c, t);
+    var o = t - (TOT - 2.6);
+    if (o > 0 && tryLineOn()) {
+      var al = Math.min(1, o / .5), host = siteHost(), ttl = 'Try this challenge', sub = host;
+      c.save(); c.globalAlpha = al; c.textAlign = 'center';
+      c.fillStyle = 'rgba(12,5,30,.72)'; c.beginPath(); if (c.roundRect) c.roundRect(40, H - 138, W - 80, 62, 31); else c.rect(40, H - 138, W - 80, 62); c.fill();
+      c.fillStyle = '#ffd23a'; c.font = '800 21px Bricolage Grotesque, system-ui, sans-serif'; c.fillText(ttl + ' \u2192', W / 2, H - 109);
+      c.fillStyle = '#fff'; c.font = '600 17px Bricolage Grotesque, system-ui, sans-serif'; c.fillText(sub, W / 2, H - 88); c.restore();
+    }
     if (!pm()) {
       c.save(); c.globalAlpha = .72; c.textAlign = 'center'; c.fillStyle = '#fff';
       c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; c.font = '700 20px Bricolage Grotesque, system-ui, sans-serif';
@@ -55,6 +63,8 @@
     }
   };
 
+  function siteHost() { try { var u = (window.RW_CONFIG && RW_CONFIG.siteUrl && RW_CONFIG.siteUrl.indexOf('__') < 0) ? RW_CONFIG.siteUrl : location.href; return new URL(u).host; } catch (e) { return 'reelwish-nine.vercel.app'; } }
+  function tryLineOn() { if (!pm()) return true; try { return localStorage.getItem('rw_outro') !== '0'; } catch (e) { return true; } }
   /* ---------- extra controls ---------- */
   var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn alt hide'; cancelBtn.id = 'xcancel'; cancelBtn.textContent = 'Cancel'; cancelBtn.style.marginTop = '8px';
   $('exslot').appendChild(cancelBtn);
@@ -136,6 +146,8 @@
       "<p class='note'>If nothing downloads, press and hold the video and choose Save.</p>" +
       (ext === 'webm' ? "<p class='note'>This browser makes WebM files. If TikTok or Instagram rejects it, export again in the latest Chrome on Android or Safari on iPhone to get an MP4.</p>" : '') +
       (!pm() ? "<p class='note'>Want no “Made with Reelwish” tag and Full HD? <button class='lnk2' id='rplus'>Get Plus ♛</button></p>" : '');
+    if (window.rwGrowth) { window.rwGrowth.done(st.ch); rdy.insertAdjacentHTML('beforeend', window.rwGrowth.resultHtml(st.ch)); }
+    if (pm()) { rdy.insertAdjacentHTML('beforeend', "<label class='note' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' id='rtry'" + (tryLineOn() ? ' checked' : '') + "> Show the \u201cTry this challenge\u201d line on my next video</label>"); }
     rdy.classList.remove('hide');
     rdy._file = file; rdy._blob = blob;
     $('enote').textContent = 'Ready. Tap Save to keep it, or Share to post.';
@@ -155,6 +167,7 @@
       } else toast('Sharing files is not supported in this browser. Use Save instead.');
     }
     if (e.target.closest('#rplus')) show('plus');
+    if (e.target.id === 'rtry') { try { localStorage.setItem('rw_outro', e.target.checked ? '1' : '0'); } catch (x) { } }
   });
 
   $('exp').onclick = start;

@@ -44,7 +44,7 @@
   function ageGate() {
     if (AGE && AGE.ok) return;
     var g = document.createElement('div'); g.className = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true');
-    g.innerHTML = "<div><h2 style='margin:0 0 6px'>Welcome to Reelwish ✦</h2><p class='mu'>Reelwish is for people aged " + (C.minAge || 13) + " and over. How old are you?</p><div class='grid'><button class='btn main' data-age='adult'>18 or older</button><button class='btn alt' data-age='minor'>" + (C.minAge || 13) + " to 17</button><button class='btn alt' data-age='kid'>Under " + (C.minAge || 13) + "</button></div><p class='note' id='agn'></p><p class='note'>We only store your answer on this device. <a class='lnk2' href='./privacy.html'>Privacy</a> · <a class='lnk2' href='./terms.html'>Terms</a></p></div>";
+    g.innerHTML = "<div><div class='exr'><canvas id='exreel' width='224' height='400' aria-label='Example video'></canvas><small>EXAMPLE · what you will make</small></div><h2 style='margin:0 0 6px'>Welcome to Reelwish ✦</h2><p class='mu'>Reelwish is for people aged " + (C.minAge || 13) + " and over. How old are you?</p><div class='grid'><button class='btn main' data-age='adult'>18 or older</button><button class='btn alt' data-age='minor'>" + (C.minAge || 13) + " to 17</button><button class='btn alt' data-age='kid'>Under " + (C.minAge || 13) + "</button></div><p class='note' id='agn'></p><p class='note'>We only store your answer on this device. <a class='lnk2' href='./privacy.html'>Privacy</a> · <a class='lnk2' href='./terms.html'>Terms</a></p></div>";
     document.body.appendChild(g);
     g.addEventListener('click', function (e) {
       var b = e.target.closest('[data-age]'); if (!b) return;

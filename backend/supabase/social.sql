@@ -141,3 +141,6 @@ alter table public.answer_votes enable row level security;
 -- profiles.is_staff / share_activity / invited_by; table challenge_done (answers shared with a person's circle only);
 -- functions circle_of (internal), record_done, circle_activity, circle_answers, claim_invite; get_feed now ranks the circle higher
 -- and returns cover_url + rel; get_feed('following') returns only the circle. Staff are marked by SQL:  update profiles set is_staff = true where handle = '...';
+
+-- ===== free day (applied as migration trial_start) =====
+-- profiles.trial_started_at (not client-writable) + start_trial(p_at): sets it once, clamped to the last 90 days, returns the stored value.

@@ -66,6 +66,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prof)); } catch (x) { } }
   function streak() { try { return window.rwStreakNow ? window.rwStreakNow() : 0; } catch (x) { return 0; } }
   function nm() { return (prof.dn || (window.st && st.name) || 'you'); }
+  window.rwMyName = function () { return (window.RW && RW.user && RW.user() && prof.dn) ? prof.dn : ''; };
   function avHtml(cls, big) {
     var src = prof.avUrl || prof.av;
     if (src) return '<img class="' + cls + '" src="' + E(src) + '" alt="" width="' + big + '" height="' + big + '" style="object-fit:cover">';
