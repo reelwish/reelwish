@@ -162,6 +162,7 @@
       toast('Saving… check your Downloads or Photos'); window.rwTrack && rwTrack('export_save');
     }
     if (e.target.closest('#rshare')) {
+      if (window.rwShare) { window.rwTrack && rwTrack('export_share'); return window.rwShare.open({ ch: st.ch, file: f, blob: rdy._blob }); }
       if (navigator.canShare && navigator.canShare({ files: [f] })) {
         navigator.share({ files: [f], title: 'Reelwish' }).then(function () { window.rwTrack && rwTrack('export_share'); }, function (err) { if (err && err.name !== 'AbortError') toast('Sharing did not work here. Use Save instead.'); });
       } else toast('Sharing files is not supported in this browser. Use Save instead.');

@@ -25,7 +25,7 @@
 
   /* opened from a link: tell analytics once, then show who challenged you */
   var L = window.rwLink || null;
-  if (L) { L.f = cleanName(L.f); T('link_open', { kind: L.k, named: !!L.f }); }
+  if (L) { L.f = cleanName(L.f); T('link_open', { kind: L.k, named: !!L.f, src: L.s || 'direct' }); }
   function banner() {
     var det = $('det'), old = $('ansback'); if (old) old.remove();
     var c = window.st && st.ch; if (!det || !c) return;
