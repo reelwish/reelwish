@@ -151,3 +151,30 @@
     ".rwn{margin:8px 0 0;text-align:center}@media (max-height:640px){.rwpv{height:20vh}}";
   document.head.appendChild(css);
 })();
+
+/* ---------- short links: /s/<code> with real previews (Vercel only). Old long links keep working. ---------- */
+(function () {
+  'use strict';
+  var _cl = window.chLink; if (typeof _cl !== 'function') return;
+  function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+  function on() { var C = window.RW_CONFIG || {}; return C.shortLinks === true || (C.shortLinks !== false && /\.vercel\.app$/.test(location.hostname)); }
+  function myCode() { try { return localStorage.getItem('rw_sc') || ''; } catch (e) { return ''; } }
+  window.chLink = function (c) {
+    var u = _cl(c); if (!on()) return u;
+    try {
+      var x = new URL(u), q = x.searchParams, code = '';
+      if (q.get('o')) code = slug(q.get('o')); else if (q.get('p') && /^[0-9a-f]{8}-/i.test(q.get('p'))) code = q.get('p').slice(0, 8).toLowerCase();
+      if (!code) return u;   // custom challenges that were never published keep the long link
+      var r = q.get('ref'), sc = myCode(); if (r && sc && /^[0-9a-f]{8}-/i.test(r)) q.set('ref', sc);
+      q.delete('o'); q.delete('p');
+      var qs = q.toString(); return x.origin + x.pathname.replace(/[^/]*$/, '') + 's/' + code + (qs ? '?' + qs : '');
+    } catch (e) { return u; }
+  };
+  /* fetch my own short referral code once after sign-in */
+  function getCode() {
+    try { if (myCode() || !window.RW || !RW.sb || !RW.user || !RW.user()) return; var c = RW.sb(); if (!c) return;
+      c.rpc('my_share_code').then(function (x) { if (x && x.data) try { localStorage.setItem('rw_sc', x.data); } catch (e) { } });
+    } catch (e) { }
+  }
+  document.addEventListener('rw:signedin', function () { setTimeout(getCode, 800); }); setTimeout(getCode, 3000);
+})();

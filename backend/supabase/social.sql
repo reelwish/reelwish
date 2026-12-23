@@ -144,3 +144,6 @@ alter table public.answer_votes enable row level security;
 
 -- ===== free day (applied as migration trial_start) =====
 -- profiles.trial_started_at (not client-writable) + start_trial(p_at): sets it once, clamped to the last 90 days, returns the stored value.
+
+-- share_links migration (applied): profiles.share_code (short random referral code, not client-writable), my_share_code(),
+-- claim_invite_code(text), share_meta(text) (public title/creator/cover for link previews; creator hidden for under-18).

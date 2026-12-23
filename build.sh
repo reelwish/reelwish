@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the public site into dist/ (used by Vercel; mirrors .github/workflows/pages.yml).
 set -e
+node tools/catalog.js
 rm -rf dist && mkdir dist
 cp index.html sw.js config.js cloud.js auth.js install.js export.js social.js home.js library.js creations.js profile.js rec.js circle.js trial.js growth.js share.js art.js photos.js privacy.html terms.html manifest.webmanifest dist/
 cp -r icons dist/icons

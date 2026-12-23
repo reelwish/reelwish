@@ -14,11 +14,11 @@
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   /* ---------- invite links: ?ref=<inviter> ---------- */
-  try { var ref = new URLSearchParams(location.search).get('ref'); if (ref && UUID.test(ref)) localStorage.setItem('rw_ref', ref); } catch (x) { }
+  try { var ref = new URLSearchParams(location.search).get('ref'); if (ref && (UUID.test(ref) || /^[0-9a-zA-Z]{8}$/.test(ref))) localStorage.setItem('rw_ref', ref); } catch (x) { }
   function claim() {
     var c = sb(), u = me(), r = null; if (!c || !u) return;
     try { r = localStorage.getItem('rw_ref'); } catch (x) { } if (!r) return;
-    c.rpc('claim_invite', { p_ref: r }).then(function (x) { if (!x.error) { try { localStorage.removeItem('rw_ref'); } catch (e) { } if (x.data) T('invite_claimed'); } });
+    (UUID.test(r) ? c.rpc('claim_invite', { p_ref: r }) : c.rpc('claim_invite_code', { p_code: r })).then(function (x) { if (!x.error) { try { localStorage.removeItem('rw_ref'); } catch (e) { } if (x.data) T('invite_claimed'); } });
   }
   document.addEventListener('rw:signedin', function () { setTimeout(claim, 600); });
   setTimeout(claim, 2500);
